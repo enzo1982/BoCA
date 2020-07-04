@@ -146,12 +146,12 @@ Int BoCA::ConfigureVOAAC::SaveSettings()
 
 Void BoCA::ConfigureVOAAC::SetBitrate()
 {
-	if (!edit_bitrate->IsFocussed()) edit_bitrate->SetText(String::FromInt(bitrate));
+	if (!edit_bitrate->IsFocussed()) edit_bitrate->SetText(I18n::LocalizeNumberString(String::FromInt(bitrate)));
 }
 
 Void BoCA::ConfigureVOAAC::SetBitrateByEditBox()
 {
-	slider_bitrate->SetValue(edit_bitrate->GetText().ToInt());
+	slider_bitrate->SetValue(I18n::ParseLocalizedInt(edit_bitrate->GetText()));
 }
 
 Void BoCA::ConfigureVOAAC::SetFileFormat()

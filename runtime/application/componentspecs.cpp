@@ -15,6 +15,8 @@
 
 static Array< Array<String> >				 formatCompanions;
 
+static Array< Array<String> >				 optionArguments;
+
 static Array< Bool >					 parameterHidden;
 static Array< Array<BoCA::ParameterRequirement> >	 parameterRequirements;
 static Array< Array<BoCA::ParameterDependency> >	 parameterDependencies;
@@ -33,6 +35,22 @@ Void BoCA::AS::FileFormat::AddCompanionExtension(const String &nExt)
 	if (GetCompanionExtensions().Length() == 0) formatCompanions.Add(Array<String>(), index);
 
 	formatCompanions.GetReference(index).Add(nExt);
+}
+
+const Array<String> &BoCA::AS::Option::GetArguments() const
+{
+	Int	 index = Number(Int64(this)).ToHexString().ComputeCRC32();
+
+	return optionArguments.Get(index);
+}
+
+Void BoCA::AS::Option::AddArgument(const String &nArgument)
+{
+	Int	 index = Number(Int64(this)).ToHexString().ComputeCRC32();
+
+	if (GetArguments().Length() == 0) optionArguments.Add(Array<String>(), index);
+
+	optionArguments.GetReference(index).Add(nArgument);
 }
 
 Bool BoCA::AS::Parameter::GetHidden() const
@@ -239,7 +257,12 @@ BoCA::AS::ComponentSpecs::~ComponentSpecs()
 
 	foreach (Parameter *parameter, parameters)
 	{
-		foreach (Option *option, parameter->GetOptions()) delete option;
+		foreach (Option *option, parameter->GetOptions())
+		{
+			optionArguments.Remove(Number(Int64(option)).ToHexString().ComputeCRC32());
+
+			delete option;
+		}
 
 		delete parameter;
 	}
@@ -791,6 +814,13 @@ Bool BoCA::AS::ComponentSpecs::ParseParameters(XML::Node *root)
 					if (node2->GetAttributeByName("alias") != NIL)	option->SetAlias(node2->GetAttributeByName("alias")->GetContent());
 					else						option->SetAlias(option->GetValue());
 
+					if (node2->GetAttributeByName("arguments") != NIL)
+					{
+						const Array<String>	&arguments = node2->GetAttributeByName("arguments")->GetContent().Explode(";");
+
+						foreach (const String &argument, arguments) option->AddArgument(String(argument).Trim());
+					}
+
 					option->SetType(OPTION_TYPE_OPTION);
 
 					parameter->AddOption(option);
@@ -818,6 +848,13 @@ Bool BoCA::AS::ComponentSpecs::ParseParameters(XML::Node *root)
 
 					if (node2->GetAttributeByName("alias") != NIL)	option->SetAlias(node2->GetAttributeByName("alias")->GetContent());
 					else						option->SetAlias(option->GetValue());
+
+					if (node2->GetAttributeByName("arguments") != NIL)
+					{
+						const Array<String>	&arguments = node2->GetAttributeByName("arguments")->GetContent().Explode(";");
+
+						foreach (const String &argument, arguments) option->AddArgument(String(argument).Trim());
+					}
 
 					if	(node2->GetName() == "min") option->SetType(OPTION_TYPE_MIN);
 					else if (node2->GetName() == "max") option->SetType(OPTION_TYPE_MAX);

@@ -243,6 +243,9 @@ namespace BoCA
 
 				const String		&GetValue() const				{ return value; }
 				Void			 SetValue(const String &nValue)			{ value = nValue; }
+
+				const Array<String>	&GetArguments() const;
+				Void			 AddArgument(const String &);
 		};
 
 		class BOCA_DLL_EXPORT Parameter

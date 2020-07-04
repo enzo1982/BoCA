@@ -1,5 +1,5 @@
  /* BoCA - BonkEnc Component Architecture
-  * Copyright (C) 2007-2022 Robert Kausch <robert.kausch@freac.org>
+  * Copyright (C) 2007-2026 Robert Kausch <robert.kausch@freac.org>
   *
   * This program is free software; you can redistribute it and/or
   * modify it under the terms of the GNU General Public License as
@@ -275,29 +275,29 @@ Void BoCA::ConfigureOpus::SetVBR()
 
 Void BoCA::ConfigureOpus::SetBitrate()
 {
-	if (!edit_bitrate->IsFocussed()) edit_bitrate->SetText(String::FromInt(bitrate * 2));
+	if (!edit_bitrate->IsFocussed()) edit_bitrate->SetText(I18n::LocalizeNumberString(String::FromInt(bitrate * 2)));
 }
 
 Void BoCA::ConfigureOpus::SetBitrateByEditBox()
 {
-	slider_bitrate->SetValue(edit_bitrate->GetText().ToInt() / 2);
+	slider_bitrate->SetValue(I18n::ParseLocalizedInt(edit_bitrate->GetText()) / 2);
 }
 
 Void BoCA::ConfigureOpus::SetComplexity()
 {
-	text_complexity_value->SetText(String::FromInt(complexity));
+	text_complexity_value->SetText(I18n::LocalizeNumber(complexity));
 }
 
 Void BoCA::ConfigureOpus::SetFrameSize()
 {
 	I18n	*i18n = I18n::Get();
 
-	text_framesize_value->SetText(i18n->TranslateString("%1 ms", "Technical").Replace("%1", String::FromFloat(Math::Min(framesize <= 2 ? 2.5 * Math::Pow(2, framesize) : 20.0 * (framesize - 2), 120.0))));
+	text_framesize_value->SetText(i18n->TranslateString("%1 ms", "Technical").Replace("%1", I18n::LocalizeNumberString(String::FromFloat(Math::Min(framesize <= 2 ? 2.5 * Math::Pow(2, framesize) : 20.0 * (framesize - 2), 120.0)))));
 }
 
 Void BoCA::ConfigureOpus::SetPacketLoss()
 {
 	I18n	*i18n = I18n::Get();
 
-	text_packet_loss_value->SetText(i18n->TranslateString("%1%", "Technical").Replace("%1", String::FromInt(packet_loss)));
+	text_packet_loss_value->SetText(I18n::LocalizeNumberString(i18n->TranslateString("%1%", "Technical").Replace("%1", String::FromInt(packet_loss))));
 }

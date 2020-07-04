@@ -1,5 +1,5 @@
  /* BoCA - BonkEnc Component Architecture
-  * Copyright (C) 2007-2022 Robert Kausch <robert.kausch@freac.org>
+  * Copyright (C) 2007-2026 Robert Kausch <robert.kausch@freac.org>
   *
   * This program is free software; you can redistribute it and/or
   * modify it under the terms of the GNU General Public License as
@@ -28,7 +28,7 @@ BoCA::ConfigureVolume::ConfigureVolume()
 
 	text_volume		= new Text(i18n->AddColon(i18n->TranslateString("Adjustment")), Point(10, 15));
 
-	text_db_value		= new Text(i18n->TranslateString("%1 dB").Replace("%1", "+24.00"), Point(12, 15));
+	text_db_value		= new Text(i18n->TranslateString("%1 dB").Replace("%1", I18n::LocalizeNumberString("+24.00")), Point(12, 15));
 	text_db_value->SetX(text_db_value->GetUnscaledTextWidth() + 8);
 	text_db_value->SetOrientation(OR_UPPERRIGHT);
 
@@ -70,7 +70,7 @@ Void BoCA::ConfigureVolume::OnChangeValue()
 
 	i18n->SetContext("DSP::Volume");
 
-	text_db_value->SetText(i18n->TranslateString("%1 dB").Replace("%1", String(qdB > 0 ? "+" : NIL).Append(String::FromFloat(qdB / 4.0))
-												       .Append(		 qdB % 4  == 0 ? ".00" : NIL)
-												       .Append(Math::Abs(qdB % 4) == 2 ?   "0" : NIL)));
+	text_db_value->SetText(i18n->TranslateString("%1 dB").Replace("%1", I18n::LocalizeNumberString(String(qdB > 0 ? "+" : NIL).Append(String::FromFloat(qdB / 4.0))
+																  .Append(	    qdB % 4  == 0 ? ".00" : NIL)
+																  .Append(Math::Abs(qdB % 4) == 2 ?   "0" : NIL))));
 }

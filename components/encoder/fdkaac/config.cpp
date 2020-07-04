@@ -170,7 +170,7 @@ BoCA::ConfigureFDKAAC::ConfigureFDKAAC()
 
 	text_bandwidth		= new Text(i18n->AddColon(i18n->TranslateString("Maximum AAC frequency bandwidth to use (Hz)")), Point(9, 15));
 
-	text_bandwidth_hz	= new Text(i18n->TranslateString("%1 Hz", "Technical").Replace("%1", "20000"), Point(35, 15));
+	text_bandwidth_hz	= new Text(i18n->TranslateString("%1 Hz", "Technical").Replace("%1", I18n::LocalizeNumber(20000)), Point(35, 15));
 	text_bandwidth_hz->SetX(Math::Max(text_bandwidth_hz->GetUnscaledTextWidth(), text_bandwidth_hz->GetFont().GetUnscaledTextSizeX(i18n->TranslateString("auto"))) + 10);
 	text_bandwidth_hz->SetOrientation(OR_UPPERRIGHT);
 
@@ -401,17 +401,17 @@ Void BoCA::ConfigureFDKAAC::SetMode()
 
 Void BoCA::ConfigureFDKAAC::SetBitrate()
 {
-	if (!edit_bitrate->IsFocussed()) edit_bitrate->SetText(String::FromInt(bitrate));
+	if (!edit_bitrate->IsFocussed()) edit_bitrate->SetText(I18n::LocalizeNumberString(String::FromInt(bitrate)));
 }
 
 Void BoCA::ConfigureFDKAAC::SetBitrateByEditBox()
 {
-	slider_bitrate->SetValue(edit_bitrate->GetText().ToInt());
+	slider_bitrate->SetValue(I18n::ParseLocalizedInt(edit_bitrate->GetText()));
 }
 
 Void BoCA::ConfigureFDKAAC::SetQuality()
 {
-	text_quality_level->SetText(String::FromInt(quality));
+	text_quality_level->SetText(I18n::LocalizeNumber(quality));
 }
 
 Void BoCA::ConfigureFDKAAC::SetBandwidth()
@@ -420,7 +420,7 @@ Void BoCA::ConfigureFDKAAC::SetBandwidth()
 
 	i18n->SetContext("Encoders::AAC::Quality");
 
-	if (bandwidth) text_bandwidth_hz->SetText(i18n->TranslateString("%1 Hz", "Technical").Replace("%1", String::FromInt(7900 + 100 * bandwidth)));
+	if (bandwidth) text_bandwidth_hz->SetText(i18n->TranslateString("%1 Hz", "Technical").Replace("%1", I18n::LocalizeNumber(7900 + 100 * bandwidth)));
 	else	       text_bandwidth_hz->SetText(i18n->TranslateString("auto"));
 }
 

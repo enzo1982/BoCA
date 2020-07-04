@@ -1,5 +1,5 @@
  /* BoCA - BonkEnc Component Architecture
-  * Copyright (C) 2007-2024 Robert Kausch <robert.kausch@freac.org>
+  * Copyright (C) 2007-2026 Robert Kausch <robert.kausch@freac.org>
   *
   * This program is free software; you can redistribute it and/or
   * modify it under the terms of the GNU General Public License as
@@ -81,9 +81,9 @@ BoCA::ConfigureCDParanoia::ConfigureCDParanoia()
 	combo_speed		= new ComboBox(Point(39 + maxTextSize, 39), Size(305 - maxTextSize, 0));
 	combo_speed->onSelectEntry.Connect(&ConfigureCDParanoia::SelectSpeed, this);
 
-	for (Int i = 48; i > 0; i -= 4) combo_speed->AddEntry(String::FromInt(i).Append("x"));
+	for (Int i = 48; i > 0; i -= 4) combo_speed->AddEntry(i18n->TranslateString("%1x", "Technical").Replace("%1", I18n::LocalizeNumberString(String::FromInt(i))));
 
-	text_spinup_seconds	= new Text(i18n->TranslateString("%1 seconds").Replace("%1", "00"), Point(275, 69));
+	text_spinup_seconds	= new Text(i18n->TranslateString("%1 seconds").Replace("%1", I18n::LocalizeNumber(0, 2)), Point(275, 69));
 	text_spinup_seconds->SetX(343 - text_spinup_seconds->GetUnscaledTextWidth());
 
 	slider_spinup		= new Slider(Point(39 + maxTextSize, 67), Size(86, 0), OR_HORZ, NIL, 1, 30);
@@ -189,7 +189,7 @@ BoCA::ConfigureCDParanoia::~ConfigureCDParanoia()
 
 Void BoCA::ConfigureCDParanoia::SelectDrive()
 {
-	edit_offset->SetText(String::FromInt(driveOffsets.GetNth(combo_drive->GetSelectedEntryNumber())));
+	edit_offset->SetText(I18n::LocalizeNumberString(String::FromInt(driveOffsets.GetNth(combo_drive->GetSelectedEntryNumber()))));
 	combo_speed->SelectNthEntry((48 - driveSpeeds.GetNth(combo_drive->GetSelectedEntryNumber())) / 4);
 
 	check_offset->SetChecked(driveOffsetUsed.GetNth(combo_drive->GetSelectedEntryNumber()));
@@ -223,7 +223,7 @@ Void BoCA::ConfigureCDParanoia::ChangeOffset()
 {
 	if (!useoffset) return;
 
-	driveOffsets.SetNth(combo_drive->GetSelectedEntryNumber(), edit_offset->GetText().ToInt());
+	driveOffsets.SetNth(combo_drive->GetSelectedEntryNumber(), I18n::ParseLocalizedInt(edit_offset->GetText()));
 }
 
 Void BoCA::ConfigureCDParanoia::ToggleSpinUp()
@@ -248,7 +248,7 @@ Void BoCA::ConfigureCDParanoia::ChangeSpinUpTime()
 
 	i18n->SetContext("Ripper");
 
-	text_spinup_seconds->SetText(i18n->TranslateString("%1 seconds").Replace("%1", String::FromInt(slider_spinup->GetValue())));
+	text_spinup_seconds->SetText(i18n->TranslateString("%1 seconds").Replace("%1", I18n::LocalizeNumberString(String::FromInt(slider_spinup->GetValue()))));
 
 	driveSpinUpTimes.SetNth(combo_drive->GetSelectedEntryNumber(), slider_spinup->GetValue() * (spinup ? 1 : -1));
 }

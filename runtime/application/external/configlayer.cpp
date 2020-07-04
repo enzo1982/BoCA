@@ -1,5 +1,5 @@
  /* BoCA - BonkEnc Component Architecture
-  * Copyright (C) 2007-2024 Robert Kausch <robert.kausch@freac.org>
+  * Copyright (C) 2007-2026 Robert Kausch <robert.kausch@freac.org>
   *
   * This program is free software; you can redistribute it and/or
   * modify it under the terms of the GNU General Public License as
@@ -13,6 +13,15 @@
 #include <boca/application/external/configlayer.h>
 #include <boca/common/config.h>
 #include <boca/common/i18n.h>
+
+namespace BoCA
+{
+	namespace AS
+	{
+		static String	 LocalizeValue(const String &);
+		static String	 GetOptionText(const Option *);
+	};
+};
 
 BoCA::AS::ConfigLayerExternal::ConfigLayerExternal(ComponentSpecs *iSpecs)
 {
@@ -73,7 +82,7 @@ BoCA::AS::ConfigLayerExternal::ConfigLayerExternal(ComponentSpecs *iSpecs)
 
 						foreach (Option *option, param->GetOptions())
 						{
-							ListEntry	*entry = selection->AddEntry(i18n->TranslateString(option->GetAlias()).Replace("%1", option->GetValue()));
+							ListEntry	*entry = selection->AddEntry(GetOptionText(option));
 
 							if (selectedValue == option->GetValue()) selection->SelectEntry(entry);
 						}
@@ -113,18 +122,18 @@ BoCA::AS::ConfigLayerExternal::ConfigLayerExternal(ComponentSpecs *iSpecs)
 							if (option->GetType() == OPTION_TYPE_MIN)
 							{
 								min	 = Math::Round(option->GetValue().ToFloat() / param->GetStepSize());
-								minAlias = i18n->TranslateString(option->GetAlias()).Replace("%1", option->GetValue());
+								minAlias = GetOptionText(option);
 							}
 
 							if (option->GetType() == OPTION_TYPE_MAX)
 							{
 								max	 = Math::Round(option->GetValue().ToFloat() / param->GetStepSize());
-								maxAlias = i18n->TranslateString(option->GetAlias()).Replace("%1", option->GetValue());
+								maxAlias = GetOptionText(option);
 							}
 						}
 
 						Slider	*range = new Slider(Point(0, 1), Size(210, 0), OR_HORZ, NIL, min, max);
-						Text	*value = new Text(String::FromFloat(max * param->GetStepSize()).Append(param->GetStepSize() < 1 ? ".0" : NIL), Point(220, 3));
+						Text	*value = new Text(I18n::LocalizeNumberString(String::FromFloat(max * param->GetStepSize()).Append(param->GetStepSize() < 1 ? ".0" : NIL)), Point(220, 3));
 
 						range->SetWidth(222 - value->GetUnscaledTextWidth());
 
@@ -510,7 +519,7 @@ Void BoCA::AS::ConfigLayerExternal::OnSliderValueChange()
 					Slider		*range = (Slider *) layer->GetNthObject(0);
 					Text		*value = (Text *) layer->GetNthObject(1);
 
-					value->SetText(String::FromFloat(range->GetValue() * param->GetStepSize()).Append(param->GetStepSize() < 1 && range->GetValue() % 10 == 0 ? ".0" : NIL));
+					value->SetText(I18n::LocalizeNumberString(String::FromFloat(range->GetValue() * param->GetStepSize()).Append(param->GetStepSize() < 1 && range->GetValue() % 10 == 0 ? ".0" : NIL)));
 					value->SetPosition(Point(230 - value->GetUnscaledTextWidth(), 3));
 				}
 
@@ -521,4 +530,47 @@ Void BoCA::AS::ConfigLayerExternal::OnSliderValueChange()
 				break;
 		}
 	}
+}
+
+/* Localize a value if it is a number in the form [+|-]123[.45],
+ * return it unchanged otherwise.
+ */
+String BoCA::AS::LocalizeValue(const String &value)
+{
+	Int	 start	= (value.StartsWith("-") || value.StartsWith("+")) ? 1 : 0;
+	Bool	 point	= False;
+	Bool	 digits	= False;
+
+	for (Int i = start; i < value.Length(); i++)
+	{
+		if	(value[i] >= '0' && value[i] <= '9') digits = True;
+		else if (value[i] == '.' && !point && digits) point = True;
+		else					     return value;
+	}
+
+	if (!digits || value.EndsWith(".")) return value;
+
+	return I18n::LocalizeNumberString(value);
+}
+
+/* Get the display text of an option. %1 in the translated alias is
+ * replaced with the option value, %2, %3, etc. with the values given
+ * in the arguments attribute.
+ */
+String BoCA::AS::GetOptionText(const Option *option)
+{
+	/* Localize plain numeric values without an alias.
+	 */
+	if (option->GetAlias() == option->GetValue() && LocalizeValue(option->GetValue()) != option->GetValue()) return LocalizeValue(option->GetValue());
+
+	/* Replace placeholders in descending order, so %1 does not match %10.
+	 */
+	String			 text	   = I18n::Get()->TranslateString(option->GetAlias());
+	const Array<String>	&arguments = option->GetArguments();
+
+	for (Int i = arguments.Length() - 1; i >= 0; i--) text.Replace(String("%").Append(String::FromInt(i + 2)), LocalizeValue(arguments.GetNth(i)));
+
+	text.Replace("%1", LocalizeValue(option->GetValue()));
+
+	return text;
 }

@@ -1,5 +1,5 @@
  /* BoCA - BonkEnc Component Architecture
-  * Copyright (C) 2007-2020 Robert Kausch <robert.kausch@freac.org>
+  * Copyright (C) 2007-2026 Robert Kausch <robert.kausch@freac.org>
   *
   * This program is free software; you can redistribute it and/or
   * modify it under the terms of the GNU General Public License as
@@ -51,7 +51,7 @@ BoCA::ConfigureSpeex::ConfigureSpeex()
 
 	i18n->SetContext("Encoders::Speex");
 
-	Int	 kbpsLabelWidth = Font().GetUnscaledTextSizeX(i18n->TranslateString("%1 kbps", "Technical").Replace("%1", "64"));
+	Int	 kbpsLabelWidth = Font().GetUnscaledTextSizeX(i18n->TranslateString("%1 kbps", "Technical").Replace("%1", I18n::LocalizeNumber(64)));
 
 	group_profile		= new GroupBox(i18n->TranslateString("Profile"), Point(7, 11), Size(406, 43));
 
@@ -59,9 +59,9 @@ BoCA::ConfigureSpeex::ConfigureSpeex()
 
 	combo_profile		= new ComboBox(Point(18 + text_profile->GetUnscaledTextWidth(), 13), Size(378 - text_profile->GetUnscaledTextWidth(), 0));
 	combo_profile->AddEntry(i18n->TranslateString("auto"));
-	combo_profile->AddEntry(i18n->TranslateString("Narrowband (8 kHz)"));
-	combo_profile->AddEntry(i18n->TranslateString("Wideband (16 kHz)"));
-	combo_profile->AddEntry(i18n->TranslateString("Ultra-Wideband (32 kHz)"));
+	combo_profile->AddEntry(i18n->TranslateString("Narrowband (%1 kHz)").Replace("%1", I18n::LocalizeNumber(8)));
+	combo_profile->AddEntry(i18n->TranslateString("Wideband (%1 kHz)").Replace("%1", I18n::LocalizeNumber(16)));
+	combo_profile->AddEntry(i18n->TranslateString("Ultra-Wideband (%1 kHz)").Replace("%1", I18n::LocalizeNumber(32)));
 	combo_profile->SelectNthEntry(config->GetIntValue(ConfigID, "Mode", -1) + 1);
 
 	group_profile->Add(text_profile);
@@ -304,7 +304,7 @@ Void BoCA::ConfigureSpeex::SetVBRQuality()
 
 	if (vbrq % 10 == 0) txt.Append(".0");
 
-	text_vbr_quality_value->SetText(txt);
+	text_vbr_quality_value->SetText(I18n::LocalizeNumberString(txt));
 }
 
 Void BoCA::ConfigureSpeex::ToggleVBRBitrate()
@@ -325,7 +325,7 @@ Void BoCA::ConfigureSpeex::SetVBRBitrate()
 {
 	I18n	*i18n = I18n::Get();
 
-	text_vbr_bitrate_value->SetText(i18n->TranslateString("%1 kbps", "Technical").Replace("%1", String::FromInt(vbrmax)));
+	text_vbr_bitrate_value->SetText(i18n->TranslateString("%1 kbps", "Technical").Replace("%1", I18n::LocalizeNumber(vbrmax)));
 }
 
 Void BoCA::ConfigureSpeex::SetCBRMode()
@@ -353,26 +353,26 @@ Void BoCA::ConfigureSpeex::SetCBRMode()
 
 Void BoCA::ConfigureSpeex::SetQuality()
 {
-	text_cbr_quality_value->SetText(String::FromInt(quality));
+	text_cbr_quality_value->SetText(I18n::LocalizeNumber(quality));
 }
 
 Void BoCA::ConfigureSpeex::SetBitrate()
 {
 	I18n	*i18n = I18n::Get();
 
-	text_cbr_bitrate_value->SetText(i18n->TranslateString("%1 kbps", "Technical").Replace("%1", String::FromInt(bitrate)));
+	text_cbr_bitrate_value->SetText(i18n->TranslateString("%1 kbps", "Technical").Replace("%1", I18n::LocalizeNumber(bitrate)));
 }
 
 Void BoCA::ConfigureSpeex::SetABRBitrate()
 {
 	I18n	*i18n = I18n::Get();
 
-	text_abr_bitrate_value->SetText(i18n->TranslateString("%1 kbps", "Technical").Replace("%1", String::FromInt(abr)));
+	text_abr_bitrate_value->SetText(i18n->TranslateString("%1 kbps", "Technical").Replace("%1", I18n::LocalizeNumber(abr)));
 }
 
 Void BoCA::ConfigureSpeex::SetComplexity()
 {
-	text_complexity_value->SetText(String::FromInt(complexity));
+	text_complexity_value->SetText(I18n::LocalizeNumber(complexity));
 }
 
 Void BoCA::ConfigureSpeex::SetVAD()

@@ -33,8 +33,8 @@ BoCA::ConfigureOpus::ConfigureOpus(Bool iOsceSupported, Bool iBweSupported)
 	text_format	= new Text(i18n->AddColon(i18n->TranslateString("Sample format")), Point(10, 14));
 
 	combo_format	= new ComboBox(Point(text_format->GetX() + text_format->GetUnscaledTextWidth() + 7, 11), Size(259 - text_format->GetUnscaledTextWidth(), 0));
-	combo_format->AddEntry(i18n->TranslateString("16 bit integer"));
-	combo_format->AddEntry(i18n->TranslateString("32 bit float"));
+	combo_format->AddEntry(i18n->TranslateString("%1 bit integer").Replace("%1", I18n::LocalizeNumber(16)));
+	combo_format->AddEntry(i18n->TranslateString("%1 bit float").Replace("%1", I18n::LocalizeNumber(32)));
 	combo_format->SelectNthEntry(config->GetIntValue(ConfigID, "DecodeFloat", False));
 
 	group_format->Add(text_format);
@@ -98,7 +98,7 @@ Int BoCA::ConfigureOpus::SaveSettings()
 
 Void BoCA::ConfigureOpus::SetComplexity()
 {
-	text_complexity_value->SetText(String::FromInt(complexity));
+	text_complexity_value->SetText(I18n::LocalizeNumber(complexity));
 
 	if (bweSupported && complexity >= 4) check_enable_bwe->Activate();
 	else				     check_enable_bwe->Deactivate();

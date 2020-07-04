@@ -1,5 +1,5 @@
  /* BoCA - BonkEnc Component Architecture
-  * Copyright (C) 2007-2022 Robert Kausch <robert.kausch@freac.org>
+  * Copyright (C) 2007-2026 Robert Kausch <robert.kausch@freac.org>
   *
   * This program is free software; you can redistribute it and/or
   * modify it under the terms of the GNU General Public License as
@@ -131,8 +131,8 @@ Void BoCA::ConfigureFormat::OnChangeNumberFormat()
 
 	if (combo_numbers->GetSelectedEntryNumber() == 1)
 	{
-		combo_resolution->AddEntry("32");
-		combo_resolution->AddEntry("64");
+		combo_resolution->AddEntry(I18n::LocalizeNumber(32));
+		combo_resolution->AddEntry(I18n::LocalizeNumber(64));
 
 		combo_resolution->SelectNthEntry(0);
 		combo_resolution->Deactivate();
@@ -144,10 +144,10 @@ Void BoCA::ConfigureFormat::OnChangeNumberFormat()
 	}
 	else
 	{
-		combo_resolution->AddEntry("8");
-		combo_resolution->AddEntry("16");
-		combo_resolution->AddEntry("24");
-		combo_resolution->AddEntry("32");
+		combo_resolution->AddEntry(I18n::LocalizeNumber(8));
+		combo_resolution->AddEntry(I18n::LocalizeNumber(16));
+		combo_resolution->AddEntry(I18n::LocalizeNumber(24));
+		combo_resolution->AddEntry(I18n::LocalizeNumber(32));
 
 		combo_resolution->SelectNthEntry(1);
 		combo_resolution->Activate();

@@ -145,7 +145,7 @@ BoCA::ConfigureFAAC::ConfigureFAAC()
 	edit_quality->SetOrientation(OR_UPPERRIGHT);
 	edit_quality->onInput.Connect(&ConfigureFAAC::SetQualityByEditBox, this);
 
-	text_quality_percent	= new Text(i18n->TranslateString("%1%", "Technical").Replace("%1", NIL).Trim(), Point(text_bitrate_kbps->GetX(), 40));
+	text_quality_percent	= new Text(I18n::LocalizeNumberString(i18n->TranslateString("%1%", "Technical").Replace("%1", NIL).Trim()), Point(text_bitrate_kbps->GetX(), 40));
 	text_quality_percent->SetOrientation(OR_UPPERRIGHT);
 
 	group_bitrate->Add(option_bitrate);
@@ -173,7 +173,7 @@ BoCA::ConfigureFAAC::ConfigureFAAC()
 
 	text_bandwidth		= new Text(i18n->AddColon(i18n->TranslateString("Maximum AAC frequency bandwidth to use (Hz)")), Point(11, 15));
 
-	edit_bandwidth		= new EditBox(String::FromInt(config->GetIntValue(ConfigID, "BandWidth", 18500)), Point(text_bandwidth->GetUnscaledTextWidth() + 19, 12), Size(291 - text_bandwidth->GetUnscaledTextWidth(), 0), 5);
+	edit_bandwidth		= new EditBox(I18n::LocalizeNumberString(String::FromInt(config->GetIntValue(ConfigID, "BandWidth", 18500))), Point(text_bandwidth->GetUnscaledTextWidth() + 19, 12), Size(291 - text_bandwidth->GetUnscaledTextWidth(), 0), 5);
 	edit_bandwidth->SetFlags(EDB_NUMERIC);
 
 	group_bandwidth->Add(text_bandwidth);
@@ -267,7 +267,7 @@ Int BoCA::ConfigureFAAC::SaveSettings()
 	config->SetIntValue(ConfigID, "Bitrate", bitrate);
 	config->SetIntValue(ConfigID, "AllowJS", allowjs);
 	config->SetIntValue(ConfigID, "UseTNS", usetns);
-	config->SetIntValue(ConfigID, "BandWidth", edit_bandwidth->GetText().ToInt());
+	config->SetIntValue(ConfigID, "BandWidth", I18n::ParseLocalizedInt(edit_bandwidth->GetText()));
 	config->SetIntValue(ConfigID, "SetQuality", setQuality);
 	config->SetIntValue(ConfigID, "AACQuality", aacQuality);
 	config->SetIntValue(ConfigID, "AllowID3v2", allowID3);
@@ -333,22 +333,22 @@ Void BoCA::ConfigureFAAC::SetCodec()
 
 Void BoCA::ConfigureFAAC::SetBitrate()
 {
-	if (!edit_bitrate->IsFocussed()) edit_bitrate->SetText(String::FromInt(bitrate));
+	if (!edit_bitrate->IsFocussed()) edit_bitrate->SetText(I18n::LocalizeNumberString(String::FromInt(bitrate)));
 }
 
 Void BoCA::ConfigureFAAC::SetBitrateByEditBox()
 {
-	slider_bitrate->SetValue(edit_bitrate->GetText().ToInt());
+	slider_bitrate->SetValue(I18n::ParseLocalizedInt(edit_bitrate->GetText()));
 }
 
 Void BoCA::ConfigureFAAC::SetQuality()
 {
-	if (!edit_quality->IsFocussed()) edit_quality->SetText(String::FromInt(aacQuality));
+	if (!edit_quality->IsFocussed()) edit_quality->SetText(I18n::LocalizeNumberString(String::FromInt(aacQuality)));
 }
 
 Void BoCA::ConfigureFAAC::SetQualityByEditBox()
 {
-	slider_quality->SetValue(edit_quality->GetText().ToInt());
+	slider_quality->SetValue(I18n::ParseLocalizedInt(edit_quality->GetText()));
 }
 
 Void BoCA::ConfigureFAAC::SetFileFormat()

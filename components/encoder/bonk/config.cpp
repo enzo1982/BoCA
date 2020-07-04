@@ -1,5 +1,5 @@
  /* BoCA - BonkEnc Component Architecture
-  * Copyright (C) 2007-2018 Robert Kausch <robert.kausch@freac.org>
+  * Copyright (C) 2007-2026 Robert Kausch <robert.kausch@freac.org>
   *
   * This program is free software; you can redistribute it and/or
   * modify it under the terms of the GNU General Public License as
@@ -150,17 +150,17 @@ Void BoCA::ConfigureBonk::SetQuantization()
 			break;
 	}
 
-	text_quant->SetText(val);
+	text_quant->SetText(I18n::LocalizeNumberString(val));
 }
 
 Void BoCA::ConfigureBonk::SetPredictorSize()
 {
-	text_predictor->SetText(String::FromInt(predictor));
+	text_predictor->SetText(I18n::LocalizeNumber(predictor));
 }
 
 Void BoCA::ConfigureBonk::SetDownsamplingRatio()
 {
-	text_downsampling->SetText(String::FromInt(downsampling).Append(":1"));
+	text_downsampling->SetText(I18n::LocalizeNumberString(String::FromInt(downsampling).Append(":1")));
 }
 
 Void BoCA::ConfigureBonk::SetEncoderMode()

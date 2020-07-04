@@ -1,5 +1,5 @@
  /* BoCA - BonkEnc Component Architecture
-  * Copyright (C) 2007-2020 Robert Kausch <robert.kausch@freac.org>
+  * Copyright (C) 2007-2026 Robert Kausch <robert.kausch@freac.org>
   *
   * This program is free software; you can redistribute it and/or
   * modify it under the terms of the GNU General Public License as
@@ -116,7 +116,7 @@ BoCA::ConfigureCoreAudio::ConfigureCoreAudio(const CoreAudioCommCodecs &iFormats
 	text_bitrate_kbps->SetX(text_bitrate_kbps->GetUnscaledTextWidth() + 10);
 	text_bitrate_kbps->SetOrientation(OR_UPPERRIGHT);
 
-	edit_bitrate		= new EditBox(String::FromInt(bitrate), Point(text_bitrate_kbps->GetX() + 32, 12), Size(25, 0), 3);
+	edit_bitrate		= new EditBox(I18n::LocalizeNumberString(String::FromInt(bitrate)), Point(text_bitrate_kbps->GetX() + 32, 12), Size(25, 0), 3);
 	edit_bitrate->SetFlags(EDB_NUMERIC);
 	edit_bitrate->SetOrientation(OR_UPPERRIGHT);
 	edit_bitrate->onInput.Connect(&ConfigureCoreAudio::SetBitrateByEditBox, this);
@@ -266,14 +266,14 @@ Void BoCA::ConfigureCoreAudio::SetBitrate()
 
 	if (!edit_bitrate->IsFocussed())
 	{
-		if (bitrates.Length() == 2) edit_bitrate->SetText(String::FromInt(bitrate));
-		else			    edit_bitrate->SetText(String::FromInt(bitrates.GetNth((bitrates.Length() / 2 + bitrate) * 2 + 1)));
+		if (bitrates.Length() == 2) edit_bitrate->SetText(I18n::LocalizeNumberString(String::FromInt(bitrate)));
+		else			    edit_bitrate->SetText(I18n::LocalizeNumberString(String::FromInt(bitrates.GetNth((bitrates.Length() / 2 + bitrate) * 2 + 1))));
 	}
 }
 
 Void BoCA::ConfigureCoreAudio::SetBitrateByEditBox()
 {
-	slider_bitrate->SetValue(edit_bitrate->GetText().ToInt());
+	slider_bitrate->SetValue(I18n::ParseLocalizedInt(edit_bitrate->GetText()));
 }
 
 Void BoCA::ConfigureCoreAudio::SetFileFormat()

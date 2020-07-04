@@ -1,5 +1,5 @@
  /* BoCA - BonkEnc Component Architecture
-  * Copyright (C) 2007-2020 Robert Kausch <robert.kausch@freac.org>
+  * Copyright (C) 2007-2026 Robert Kausch <robert.kausch@freac.org>
   *
   * This program is free software; you can redistribute it and/or
   * modify it under the terms of the GNU General Public License as
@@ -53,15 +53,15 @@ BoCA::ConfigureFLAC::ConfigureFLAC()
 
 	combo_preset		= new ComboBox(Point(17 + text_preset->GetUnscaledTextWidth(), 10), Size(491 - text_preset->GetUnscaledTextWidth(), 0));
 	combo_preset->AddEntry(i18n->TranslateString("Custom settings"));
-	combo_preset->AddEntry(String("0").Append(", ").Append(i18n->TranslateString("Fastest encoding")));
-	combo_preset->AddEntry("1");
-	combo_preset->AddEntry("2");
-	combo_preset->AddEntry("3");
-	combo_preset->AddEntry("4");
-	combo_preset->AddEntry(String("5").Append(", ").Append(i18n->TranslateString("Default")));
-	combo_preset->AddEntry("6");
-	combo_preset->AddEntry("7");
-	combo_preset->AddEntry(String("8").Append(", ").Append(i18n->TranslateString("Best compression")));
+	combo_preset->AddEntry(I18n::LocalizeNumber(0).Append(", ").Append(i18n->TranslateString("Fastest encoding")));
+	combo_preset->AddEntry(I18n::LocalizeNumber(1));
+	combo_preset->AddEntry(I18n::LocalizeNumber(2));
+	combo_preset->AddEntry(I18n::LocalizeNumber(3));
+	combo_preset->AddEntry(I18n::LocalizeNumber(4));
+	combo_preset->AddEntry(I18n::LocalizeNumber(5).Append(", ").Append(i18n->TranslateString("Default")));
+	combo_preset->AddEntry(I18n::LocalizeNumber(6));
+	combo_preset->AddEntry(I18n::LocalizeNumber(7));
+	combo_preset->AddEntry(I18n::LocalizeNumber(8).Append(", ").Append(i18n->TranslateString("Best compression")));
 	combo_preset->SelectNthEntry(preset + 1);
 	combo_preset->onSelectEntry.Connect(&ConfigureFLAC::SetPreset, this);
 
@@ -316,7 +316,7 @@ Int BoCA::ConfigureFLAC::SaveSettings()
 	config->SetIntValue(ConfigID, "StreamableSubset", streamable_subset);
 	config->SetIntValue(ConfigID, "DoMidSideStereo", do_mid_side_stereo);
 	config->SetIntValue(ConfigID, "LooseMidSideStereo", loose_mid_side_stereo);
-	config->SetIntValue(ConfigID, "Blocksize", (streamable_subset ? blocksize * 8 : Math::Max(0, Math::Min(32768, (Int) edit_blocksize->GetText().ToInt()))));
+	config->SetIntValue(ConfigID, "Blocksize", (streamable_subset ? blocksize * 8 : Math::Max(0, Math::Min(32768, (Int) I18n::ParseLocalizedInt(edit_blocksize->GetText())))));
 	config->SetStringValue(ConfigID, "Apodization", edit_apodization->GetText());
 	config->SetIntValue(ConfigID, "MaxLPCOrder", max_lpc_order);
 	config->SetIntValue(ConfigID, "QLPCoeffPrecision", qlp_coeff_precision == 4 ? 0 : qlp_coeff_precision);
@@ -361,7 +361,7 @@ Void BoCA::ConfigureFLAC::SetLPCOrder()
 	i18n->SetContext("Encoders::FLAC::Expert");
 
 	if (max_lpc_order == 0)	text_max_lpc_order_value->SetText(i18n->TranslateString("disabled"));
-	else			text_max_lpc_order_value->SetText(String::FromInt(max_lpc_order));
+	else			text_max_lpc_order_value->SetText(I18n::LocalizeNumber(max_lpc_order));
 
 	if (max_lpc_order == 0)
 	{
@@ -408,7 +408,7 @@ Void BoCA::ConfigureFLAC::SetQLPPrecision()
 	i18n->SetContext("Encoders::FLAC::Expert");
 
 	if (qlp_coeff_precision == 4)	text_qlp_precision_value->SetText(i18n->TranslateString("auto"));
-	else				text_qlp_precision_value->SetText(String::FromInt(qlp_coeff_precision));
+	else				text_qlp_precision_value->SetText(I18n::LocalizeNumber(qlp_coeff_precision));
 }
 
 Void BoCA::ConfigureFLAC::SetRiceOrder()
@@ -416,8 +416,8 @@ Void BoCA::ConfigureFLAC::SetRiceOrder()
 	if (max_residual_partition_order < min_residual_partition_order) slider_max_part_order->SetValue(min_residual_partition_order);
 	if (min_residual_partition_order > max_residual_partition_order) slider_min_part_order->SetValue(max_residual_partition_order);
 
-	text_min_part_order_value->SetText(String::FromInt(min_residual_partition_order));
-	text_max_part_order_value->SetText(String::FromInt(max_residual_partition_order));
+	text_min_part_order_value->SetText(I18n::LocalizeNumber(min_residual_partition_order));
+	text_max_part_order_value->SetText(I18n::LocalizeNumber(max_residual_partition_order));
 }
 
 Void BoCA::ConfigureFLAC::SetStereoMode()
@@ -476,10 +476,10 @@ Void BoCA::ConfigureFLAC::SetBlockSize()
 		slider_blocksize->SetValue(blocksize);
 	}
 
-	if (!edit_blocksize->IsFocussed()) edit_blocksize->SetText(String::FromInt(blocksize * 8));
+	if (!edit_blocksize->IsFocussed()) edit_blocksize->SetText(I18n::LocalizeNumberString(String::FromInt(blocksize * 8)));
 }
 
 Void BoCA::ConfigureFLAC::EditBlockSize()
 {
-	slider_blocksize->SetValue(edit_blocksize->GetText().ToInt() / 8);
+	slider_blocksize->SetValue(I18n::ParseLocalizedInt(edit_blocksize->GetText()) / 8);
 }

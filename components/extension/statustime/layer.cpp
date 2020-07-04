@@ -1,5 +1,5 @@
  /* BoCA - BonkEnc Component Architecture
-  * Copyright (C) 2007-2022 Robert Kausch <robert.kausch@freac.org>
+  * Copyright (C) 2007-2026 Robert Kausch <robert.kausch@freac.org>
   *
   * This program is free software; you can redistribute it and/or
   * modify it under the terms of the GNU General Public License as
@@ -49,7 +49,10 @@ BoCA::LayerLengthStatus::LayerLengthStatus()
 
 	/* Connect slots.
 	 */
-	JobList	*joblist = JobList::Get();
+	Settings	*settings = Settings::Get();
+	JobList		*joblist  = JobList::Get();
+
+	settings->onChangeLanguageSettings.Connect(&LayerLengthStatus::UpdateLengthDisplays, this);
 
 	joblist->onApplicationAddTrack.Connect(&LayerLengthStatus::OnApplicationAddTrack, this);
 	joblist->onApplicationModifyTrack.Connect(&LayerLengthStatus::OnApplicationModifyTrack, this);
@@ -64,7 +67,10 @@ BoCA::LayerLengthStatus::~LayerLengthStatus()
 {
 	/* Disconnect slots.
 	 */
-	JobList	*joblist = JobList::Get();
+	Settings	*settings = Settings::Get();
+	JobList		*joblist  = JobList::Get();
+
+	settings->onChangeLanguageSettings.Disconnect(&LayerLengthStatus::UpdateLengthDisplays, this);
 
 	joblist->onApplicationAddTrack.Disconnect(&LayerLengthStatus::OnApplicationAddTrack, this);
 	joblist->onApplicationModifyTrack.Disconnect(&LayerLengthStatus::OnApplicationModifyTrack, this);
@@ -151,9 +157,9 @@ const String &BoCA::LayerLengthStatus::GetLengthString(Int64 seconds, Int approx
 	static wchar_t	 sign[2] = { 0x2248, 0 };
 
 	string = String(unknown ? "> " : NIL).Append(approx ? String(sign).Append(" ") : String())
-		.Append(seconds >= 3600 ? String(seconds / 3600	     < 10 ? "0" : NIL).Append(String::FromInt(seconds / 3600	 )).Append(":") : String())
-					 .Append(seconds % 3600 / 60 < 10 ? "0" : NIL).Append(String::FromInt(seconds % 3600 / 60)).Append(":")
-					 .Append(seconds % 3600 % 60 < 10 ? "0" : NIL).Append(String::FromInt(seconds % 3600 % 60));
+		.Append(seconds >= 3600 ? I18n::LocalizeNumber(seconds / 3600, 2).Append(":") : String())
+					 .Append(I18n::LocalizeNumber(seconds % 3600 / 60, 2)).Append(":")
+					 .Append(I18n::LocalizeNumber(seconds % 3600 % 60, 2));
 
 	return string;
 }

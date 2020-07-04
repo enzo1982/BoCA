@@ -41,7 +41,7 @@ BoCA::ConfigureRubberBand::ConfigureRubberBand()
 	slider_tempo		= new Slider(Point(maxTextSize + 16, 13), Size(150, 0), OR_HORZ, &tempo, 25, 200);
 	slider_tempo->onValueChange.Connect(&ConfigureRubberBand::OnChangeTempo, this);
 
-	text_tempo_value	= new Text(i18n->TranslateString("%1%", "Technical").Replace("%1", "+100"), Point(10, 15));
+	text_tempo_value	= new Text(I18n::LocalizeNumberString(i18n->TranslateString("%1%", "Technical").Replace("%1", "+100")), Point(10, 15));
 	text_tempo_value->SetOrientation(OR_UPPERRIGHT);
 
 	option_semitones		= new OptionBox(i18n->TranslateString("Semitones"), Point(maxTextSize + 16, 38), Size(100, 0), &pitchOption, 0);
@@ -58,19 +58,19 @@ BoCA::ConfigureRubberBand::ConfigureRubberBand()
 	slider_semitones	= new Slider(Point(option_semitones->GetX() + option_semitones->GetWidth() + 8, 38), Size(150, 0), OR_HORZ, &pitch, -36, 36);
 	slider_semitones->onValueChange.Connect(&ConfigureRubberBand::OnChangeSemitones, this);
 
-	text_semitones_value	= new Text("+24.0", Point(10, 40));
+	text_semitones_value	= new Text(I18n::LocalizeNumberString("+24.0"), Point(10, 40));
 	text_semitones_value->SetOrientation(OR_UPPERRIGHT);
 
-	edit_ratio_num		= new EditBox("000.00", Point(option_ratio->GetX() + option_ratio->GetWidth() + 8, 63), Size(50, 0), 8);
+	edit_ratio_num		= new EditBox(I18n::LocalizeNumberString("000.00"), Point(option_ratio->GetX() + option_ratio->GetWidth() + 8, 63), Size(50, 0), 8);
 	edit_ratio_num->SetFlags(EDB_NUMERIC);
 	edit_ratio_num->SetWidth(edit_ratio_num->GetUnscaledTextWidth() + 6);
-	edit_ratio_num->SetText(String::FromFloat(config->GetIntValue(ConfigID, "RatioNum", 4320000) / 10000.0));
+	edit_ratio_num->SetText(I18n::LocalizeNumberString(String::FromFloat(config->GetIntValue(ConfigID, "RatioNum", 4320000) / 10000.0)));
  	edit_ratio_num->onInput.Connect(&ConfigureRubberBand::OnEditRatio, this);
 
 	text_ratio_num_hz	= new Text(i18n->TranslateString("Hz"), Point(edit_ratio_num->GetX() + edit_ratio_num->GetWidth() + 5, 66));
 	text_ratio_colon	= new Text(i18n->TranslateString(":"), Point(text_ratio_num_hz->GetX() + text_ratio_num_hz->GetUnscaledTextWidth() + 5, 66));
 
-	edit_ratio_den		= new EditBox(String::FromFloat(config->GetIntValue(ConfigID, "RatioDen", 4400000) / 10000.0), Point(text_ratio_colon->GetX() + text_ratio_colon->GetUnscaledTextWidth() + 5, 63), Size(edit_ratio_num->GetWidth(), 0), 8);
+	edit_ratio_den		= new EditBox(I18n::LocalizeNumberString(String::FromFloat(config->GetIntValue(ConfigID, "RatioDen", 4400000) / 10000.0)), Point(text_ratio_colon->GetX() + text_ratio_colon->GetUnscaledTextWidth() + 5, 63), Size(edit_ratio_num->GetWidth(), 0), 8);
 	edit_ratio_den->SetFlags(EDB_NUMERIC);
  	edit_ratio_den->onInput.Connect(&ConfigureRubberBand::OnEditRatio, this);
 
@@ -272,8 +272,8 @@ Int BoCA::ConfigureRubberBand::SaveSettings()
 	config->SetIntValue(ConfigID, "Stretch", Math::Round(1000.0 / (tempo / 100.0)));
 
 	config->SetIntValue(ConfigID, "PitchOption", pitchOption);
-	config->SetIntValue(ConfigID, "RatioNum", Math::Round(edit_ratio_num->GetText().ToFloat() * 10000.0));
-	config->SetIntValue(ConfigID, "RatioDen", Math::Round(edit_ratio_den->GetText().ToFloat() * 10000.0));
+	config->SetIntValue(ConfigID, "RatioNum", Math::Round(I18n::ParseLocalizedFloat(edit_ratio_num->GetText()) * 10000.0));
+	config->SetIntValue(ConfigID, "RatioDen", Math::Round(I18n::ParseLocalizedFloat(edit_ratio_den->GetText()) * 10000.0));
 	config->SetIntValue(ConfigID, "Pitch", Math::Round(Math::Pow(2.0, pitch / 2.0 / 12.0) * 1000.0));
 
 	config->SetIntValue(ConfigID, "Detector", combo_detector->GetSelectedEntryNumber());
@@ -293,7 +293,7 @@ Void BoCA::ConfigureRubberBand::OnChangeTempo(Int tempo)
 {
 	I18n	*i18n = I18n::Get();
 
-	text_tempo_value->SetText(i18n->TranslateString("%1%", "Technical").Replace("%1", String(tempo >= 100 ? "+" : NIL).Append(String::FromInt(tempo - 100))));
+	text_tempo_value->SetText(I18n::LocalizeNumberString(i18n->TranslateString("%1%", "Technical").Replace("%1", String(tempo >= 100 ? "+" : NIL).Append(String::FromInt(tempo - 100)))));
 }
 
 Void BoCA::ConfigureRubberBand::OnChangePitchOption()
@@ -330,11 +330,11 @@ Void BoCA::ConfigureRubberBand::OnEditRatio()
 {
 	I18n	*i18n = I18n::Get();
 
-	Float	 ratioNum = edit_ratio_num->GetText().ToFloat();
-	Float	 ratioDen = edit_ratio_den->GetText().ToFloat();
+	Float	 ratioNum = I18n::ParseLocalizedFloat(edit_ratio_num->GetText());
+	Float	 ratioDen = I18n::ParseLocalizedFloat(edit_ratio_den->GetText());
 
 	if (ratioNum <= 0.0 || ratioDen <= 0.0)	text_ratio_value->SetText(i18n->TranslateString("invalid"));
-	else					text_ratio_value->SetText(String::FromFloat(Math::Round(ratioNum / ratioDen * 10000.0) / 10000.0));
+	else					text_ratio_value->SetText(I18n::LocalizeNumberString(String::FromFloat(Math::Round(ratioNum / ratioDen * 10000.0) / 10000.0)));
 }
 
 Void BoCA::ConfigureRubberBand::OnChangeSemitones(Int pitch)
@@ -343,5 +343,5 @@ Void BoCA::ConfigureRubberBand::OnChangeSemitones(Int pitch)
 
 	i18n->SetContext("DSP::RubberBand");
 
-	text_semitones_value->SetText(String(pitch >= 0 ? "+" : NIL).Append(String::FromFloat(pitch / 2.0)).Append(pitch % 2 == 0 ? ".0" : NIL));
+	text_semitones_value->SetText(I18n::LocalizeNumberString(String(pitch >= 0 ? "+" : NIL).Append(String::FromFloat(pitch / 2.0)).Append(pitch % 2 == 0 ? ".0" : NIL)));
 }

@@ -1,5 +1,5 @@
  /* BoCA - BonkEnc Component Architecture
-  * Copyright (C) 2007-2021 Robert Kausch <robert.kausch@freac.org>
+  * Copyright (C) 2007-2026 Robert Kausch <robert.kausch@freac.org>
   *
   * This program is free software; you can redistribute it and/or
   * modify it under the terms of the GNU General Public License as
@@ -256,7 +256,7 @@ Void BoCA::ConfigureVorbis::SetQuality()
 
 	if (quality % 10 == 0) txt.Append(".0");
 
-	text_quality_value->SetText(txt);
+	text_quality_value->SetText(I18n::LocalizeNumberString(txt));
 }
 
 Void BoCA::ConfigureVorbis::ToggleABRMin()
@@ -267,12 +267,12 @@ Void BoCA::ConfigureVorbis::ToggleABRMin()
 
 Void BoCA::ConfigureVorbis::SetABRMin()
 {
-	if (!edit_abrmin->IsFocussed()) edit_abrmin->SetText(String::FromInt(abrMin));
+	if (!edit_abrmin->IsFocussed()) edit_abrmin->SetText(I18n::LocalizeNumberString(String::FromInt(abrMin)));
 }
 
 Void BoCA::ConfigureVorbis::SetABRMinByEditBox()
 {
-	slider_abrmin->SetValue(edit_abrmin->GetText().ToInt());
+	slider_abrmin->SetValue(I18n::ParseLocalizedInt(edit_abrmin->GetText()));
 }
 
 Void BoCA::ConfigureVorbis::ToggleABRNom()
@@ -283,12 +283,12 @@ Void BoCA::ConfigureVorbis::ToggleABRNom()
 
 Void BoCA::ConfigureVorbis::SetABRNom()
 {
-	if (!edit_abrnom->IsFocussed()) edit_abrnom->SetText(String::FromInt(abrNom));
+	if (!edit_abrnom->IsFocussed()) edit_abrnom->SetText(I18n::LocalizeNumberString(String::FromInt(abrNom)));
 }
 
 Void BoCA::ConfigureVorbis::SetABRNomByEditBox()
 {
-	slider_abrnom->SetValue(edit_abrnom->GetText().ToInt());
+	slider_abrnom->SetValue(I18n::ParseLocalizedInt(edit_abrnom->GetText()));
 }
 
 Void BoCA::ConfigureVorbis::ToggleABRMax()
@@ -299,10 +299,10 @@ Void BoCA::ConfigureVorbis::ToggleABRMax()
 
 Void BoCA::ConfigureVorbis::SetABRMax()
 {
-	if (!edit_abrmax->IsFocussed()) edit_abrmax->SetText(String::FromInt(abrMax));
+	if (!edit_abrmax->IsFocussed()) edit_abrmax->SetText(I18n::LocalizeNumberString(String::FromInt(abrMax)));
 }
 
 Void BoCA::ConfigureVorbis::SetABRMaxByEditBox()
 {
-	slider_abrmax->SetValue(edit_abrmax->GetText().ToInt());
+	slider_abrmax->SetValue(I18n::ParseLocalizedInt(edit_abrmax->GetText()));
 }

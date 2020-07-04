@@ -39,9 +39,9 @@
       <selection name="Prediction order selection method" argument="-m %VALUE" default="1">
 	<option alias="maximum">0</option>
 	<option alias="estimate">1</option>
-	<option alias="2-level">2</option>
- 	<option alias="4-level">3</option>
-	<option alias="8-level">4</option>
+	<option alias="%2-level" arguments="2">2</option>
+ 	<option alias="%2-level" arguments="4">3</option>
+	<option alias="%2-level" arguments="8">4</option>
 	<option alias="full search">5</option>
 	<option alias="log search">6</option>
       </selection>
@@ -55,8 +55,8 @@
       </selection>
       <selection name="Variable block size" argument="-v %VALUE" default="0">
 	<option alias="fixed">0</option>
-	<option alias="variable, method 1">1</option>
-	<option alias="variable, method 2">2</option>
+	<option alias="variable, method %2" arguments="1">1</option>
+	<option alias="variable, method %2" arguments="2">2</option>
       </selection>
     </parameters>
   </external>

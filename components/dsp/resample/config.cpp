@@ -1,5 +1,5 @@
  /* BoCA - BonkEnc Component Architecture
-  * Copyright (C) 2007-2021 Robert Kausch <robert.kausch@freac.org>
+  * Copyright (C) 2007-2026 Robert Kausch <robert.kausch@freac.org>
   *
   * This program is free software; you can redistribute it and/or
   * modify it under the terms of the GNU General Public License as
@@ -44,28 +44,28 @@ BoCA::ConfigureResample::ConfigureResample()
 	text_description	= new Text(NIL, Point(24 + text_converter->GetUnscaledTextWidth(), 49));
 	text_samplerate		= new Text(i18n->AddColon(i18n->TranslateString("Sampling rate")), Point(17, 98));
 
-	edit_samplerate		= new EditBox(String::FromInt(config->GetIntValue(ConfigID, "Samplerate", 44100)), Point(24 + text_samplerate->GetUnscaledTextWidth(), 95), Size(70, 0), 6);
+	edit_samplerate		= new EditBox(I18n::LocalizeNumber(config->GetIntValue(ConfigID, "Samplerate", 44100)), Point(24 + text_samplerate->GetUnscaledTextWidth(), 95), Size(70, 0), 7);
 	edit_samplerate->SetFlags(EDB_NUMERIC);
 
 	list_samplerate	= new ListBox(Point(24 + text_samplerate->GetUnscaledTextWidth(), 95), Size(70, 0));
-	list_samplerate->AddEntry(  "8000");
-	list_samplerate->AddEntry( "11025");
-	list_samplerate->AddEntry( "12000");
-	list_samplerate->AddEntry( "16000");
-	list_samplerate->AddEntry( "22050");
-	list_samplerate->AddEntry( "24000");
-	list_samplerate->AddEntry( "32000");
-	list_samplerate->AddEntry( "44100");
-	list_samplerate->AddEntry( "48000");
-	list_samplerate->AddEntry( "64000");
-	list_samplerate->AddEntry( "88200");
-	list_samplerate->AddEntry( "96000");
-	list_samplerate->AddEntry("128000");
-	list_samplerate->AddEntry("176400");
-	list_samplerate->AddEntry("192000");
-	list_samplerate->AddEntry("256000");
-	list_samplerate->AddEntry("352800");
-	list_samplerate->AddEntry("384000");
+	list_samplerate->AddEntry(I18n::LocalizeNumber(  8000));
+	list_samplerate->AddEntry(I18n::LocalizeNumber( 11025));
+	list_samplerate->AddEntry(I18n::LocalizeNumber( 12000));
+	list_samplerate->AddEntry(I18n::LocalizeNumber( 16000));
+	list_samplerate->AddEntry(I18n::LocalizeNumber( 22050));
+	list_samplerate->AddEntry(I18n::LocalizeNumber( 24000));
+	list_samplerate->AddEntry(I18n::LocalizeNumber( 32000));
+	list_samplerate->AddEntry(I18n::LocalizeNumber( 44100));
+	list_samplerate->AddEntry(I18n::LocalizeNumber( 48000));
+	list_samplerate->AddEntry(I18n::LocalizeNumber( 64000));
+	list_samplerate->AddEntry(I18n::LocalizeNumber( 88200));
+	list_samplerate->AddEntry(I18n::LocalizeNumber( 96000));
+	list_samplerate->AddEntry(I18n::LocalizeNumber(128000));
+	list_samplerate->AddEntry(I18n::LocalizeNumber(176400));
+	list_samplerate->AddEntry(I18n::LocalizeNumber(192000));
+	list_samplerate->AddEntry(I18n::LocalizeNumber(256000));
+	list_samplerate->AddEntry(I18n::LocalizeNumber(352800));
+	list_samplerate->AddEntry(I18n::LocalizeNumber(384000));
 
 	edit_samplerate->SetDropDownList(list_samplerate);
 
@@ -101,7 +101,7 @@ Int BoCA::ConfigureResample::SaveSettings()
 	Config	*config = Config::Get();
 
 	config->SetIntValue(ConfigID, "Converter", combo_converter->GetSelectedEntryNumber() + SRC_SINC_BEST_QUALITY);
-	config->SetIntValue(ConfigID, "Samplerate", edit_samplerate->GetText().ToInt());
+	config->SetIntValue(ConfigID, "Samplerate", I18n::ParseLocalizedInt(edit_samplerate->GetText()));
 
 	return Success();
 }

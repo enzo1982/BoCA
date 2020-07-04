@@ -1,5 +1,5 @@
  /* BoCA - BonkEnc Component Architecture
-  * Copyright (C) 2007-2022 Robert Kausch <robert.kausch@freac.org>
+  * Copyright (C) 2007-2026 Robert Kausch <robert.kausch@freac.org>
   *
   * This program is free software; you can redistribute it and/or
   * modify it under the terms of the GNU General Public License as
@@ -103,22 +103,22 @@ BoCA::ConfigureWMA::ConfigureWMA()
 	text_bitrate_kbps->SetOrientation(OR_UPPERRIGHT);
 	text_bitrate_kbps->SetX(text_bitrate_kbps->GetUnscaledTextWidth() + 10);
 
-	text_quality_value	= new Text(String::FromInt(quality * 5), Point(text_bitrate_kbps->GetX(), 16));
+	text_quality_value	= new Text(I18n::LocalizeNumber(quality * 5), Point(text_bitrate_kbps->GetX(), 16));
 	text_quality_value->SetOrientation(OR_UPPERRIGHT);
 
 	slider_quality		= new Slider(Point(text_quality->GetX() + maxTextSize + 7, 13), Size(100, 0), OR_HORZ, &quality, 0, 20);
 	slider_quality->onValueChange.Connect(&ConfigureWMA::OnSetQuality, this);
 
 	combo_bitrate		= new ComboBox(Point(slider_quality->GetX(), 39), Size(100, 0));
-	combo_bitrate->AddEntry("32");
-	combo_bitrate->AddEntry("48");
-	combo_bitrate->AddEntry("64");
-	combo_bitrate->AddEntry("80");
-	combo_bitrate->AddEntry("96");
-	combo_bitrate->AddEntry("128");
-	combo_bitrate->AddEntry("160");
-	combo_bitrate->AddEntry("192");
-	combo_bitrate->SelectEntry(String::FromInt(config->GetIntValue(ConfigID, "Bitrate", 128)));
+	combo_bitrate->AddEntry(I18n::LocalizeNumber(32));
+	combo_bitrate->AddEntry(I18n::LocalizeNumber(48));
+	combo_bitrate->AddEntry(I18n::LocalizeNumber(64));
+	combo_bitrate->AddEntry(I18n::LocalizeNumber(80));
+	combo_bitrate->AddEntry(I18n::LocalizeNumber(96));
+	combo_bitrate->AddEntry(I18n::LocalizeNumber(128));
+	combo_bitrate->AddEntry(I18n::LocalizeNumber(160));
+	combo_bitrate->AddEntry(I18n::LocalizeNumber(192));
+	combo_bitrate->SelectEntry(I18n::LocalizeNumber(config->GetIntValue(ConfigID, "Bitrate", 128)));
 
 	group_settings->Add(check_vbr_setting);
 	group_settings->Add(check_2pass_setting);
@@ -223,7 +223,7 @@ Int BoCA::ConfigureWMA::SaveSettings()
 		config->SetIntValue(ConfigID, "Enable2Pass", use2Pass);
 	}
 
-	config->SetIntValue(ConfigID, "Bitrate", combo_bitrate->GetSelectedEntry()->GetText().ToInt());
+	config->SetIntValue(ConfigID, "Bitrate", I18n::ParseLocalizedInt(combo_bitrate->GetSelectedEntry()->GetText()));
 	config->SetIntValue(ConfigID, "Quality", quality * 5);
 
 	return Success();
@@ -554,5 +554,5 @@ Void BoCA::ConfigureWMA::OnToggle2PassSetting()
 
 Void BoCA::ConfigureWMA::OnSetQuality()
 {
-	text_quality_value->SetText(String::FromInt(quality * 5));
+	text_quality_value->SetText(I18n::LocalizeNumber(quality * 5));
 }

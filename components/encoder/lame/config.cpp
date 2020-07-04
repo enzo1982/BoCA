@@ -1,5 +1,5 @@
  /* BoCA - BonkEnc Component Architecture
-  * Copyright (C) 2007-2021 Robert Kausch <robert.kausch@freac.org>
+  * Copyright (C) 2007-2026 Robert Kausch <robert.kausch@freac.org>
   *
   * This program is free software; you can redistribute it and/or
   * modify it under the terms of the GNU General Public License as
@@ -51,7 +51,7 @@ BoCA::ConfigureLAME::ConfigureLAME()
 
 	i18n->SetContext("Encoders::LAME");
 
-	Int	 kbpsLabelWidth = Font().GetUnscaledTextSizeX(i18n->TranslateString("%1 kbps", "Technical").Replace("%1", "256"));
+	Int	 kbpsLabelWidth = Font().GetUnscaledTextSizeX(i18n->TranslateString("%1 kbps", "Technical").Replace("%1", I18n::LocalizeNumber(256)));
 
 	register_layer_basic		= new Layer(i18n->TranslateString("Basic"));
 	register_layer_misc		= new Layer(i18n->TranslateString("Misc"));
@@ -99,7 +99,7 @@ BoCA::ConfigureLAME::ConfigureLAME()
 
 	basic_text_ratio		= new Text(i18n->IsActiveLanguageRightToLeft() ? ": 1" : "1 :", Point(18 + basic_option_set_bitrate->GetWidth(), 38));
 
-	basic_edit_ratio		= new EditBox(String::FromFloat(((double) ratio) / 100), Point(basic_text_ratio->GetX() + 16, 35), Size(19, 0), 2);
+	basic_edit_ratio		= new EditBox(I18n::LocalizeNumberString(String::FromFloat(((double) ratio) / 100)), Point(basic_text_ratio->GetX() + 16, 35), Size(19, 0), 2);
 	basic_edit_ratio->SetFlags(EDB_NUMERIC);
 
 	basic_bitrate->Add(basic_option_set_bitrate);
@@ -323,13 +323,13 @@ BoCA::ConfigureLAME::ConfigureLAME()
 	filtering_set_highpass		= new CheckBox(i18n->AddColon(i18n->TranslateString("Set Highpass frequency (Hz)")), Point(10, 11), Size(180, 0), &set_highpass);
 	filtering_set_highpass->onAction.Connect(&ConfigureLAME::SetHighpass, this);
 
-	filtering_edit_highpass		= new EditBox(String::FromInt(config->GetIntValue(ConfigID, "Highpass", 0)), Point(199, 10), Size(37, 0), 5);
+	filtering_edit_highpass		= new EditBox(I18n::LocalizeNumberString(String::FromInt(config->GetIntValue(ConfigID, "Highpass", 0))), Point(199, 10), Size(37, 0), 5);
 	filtering_edit_highpass->SetFlags(EDB_NUMERIC);
 
 	filtering_set_highpass_width	= new CheckBox(i18n->AddColon(i18n->TranslateString("Set Highpass width (Hz)")), Point(10, 36), Size(180, 0), &set_highpass_width);
 	filtering_set_highpass_width->onAction.Connect(&ConfigureLAME::SetHighpassWidth, this);
 
-	filtering_edit_highpass_width	= new EditBox(String::FromInt(config->GetIntValue(ConfigID, "HighpassWidth", 0)), Point(199, 35), Size(37, 0), 5);
+	filtering_edit_highpass_width	= new EditBox(I18n::LocalizeNumberString(String::FromInt(config->GetIntValue(ConfigID, "HighpassWidth", 0))), Point(199, 35), Size(37, 0), 5);
 	filtering_edit_highpass_width->SetFlags(EDB_NUMERIC);
 
 	filtering_highpass->Add(filtering_set_highpass);
@@ -342,13 +342,13 @@ BoCA::ConfigureLAME::ConfigureLAME()
 	filtering_set_lowpass		= new CheckBox(i18n->AddColon(i18n->TranslateString("Set Lowpass frequency (Hz)")), Point(10, 11), Size(180, 0), &set_lowpass);
 	filtering_set_lowpass->onAction.Connect(&ConfigureLAME::SetLowpass, this);
 
-	filtering_edit_lowpass		= new EditBox(String::FromInt(config->GetIntValue(ConfigID, "Lowpass", 0)), Point(199, 10), Size(37, 0), 5);
+	filtering_edit_lowpass		= new EditBox(I18n::LocalizeNumberString(String::FromInt(config->GetIntValue(ConfigID, "Lowpass", 0))), Point(199, 10), Size(37, 0), 5);
 	filtering_edit_lowpass->SetFlags(EDB_NUMERIC);
 
 	filtering_set_lowpass_width	= new CheckBox(i18n->AddColon(i18n->TranslateString("Set Lowpass width (Hz)")), Point(10, 36), Size(180, 0), &set_lowpass_width);
 	filtering_set_lowpass_width->onAction.Connect(&ConfigureLAME::SetLowpassWidth, this);
 
-	filtering_edit_lowpass_width	= new EditBox(String::FromInt(config->GetIntValue(ConfigID, "LowpassWidth", 0)), Point(199, 35), Size(37, 0), 5);
+	filtering_edit_lowpass_width	= new EditBox(I18n::LocalizeNumberString(String::FromInt(config->GetIntValue(ConfigID, "LowpassWidth", 0))), Point(199, 35), Size(37, 0), 5);
 	filtering_edit_lowpass_width->SetFlags(EDB_NUMERIC);
 
 	filtering_lowpass->Add(filtering_set_lowpass);
@@ -555,7 +555,7 @@ Int BoCA::ConfigureLAME::SaveSettings()
 		return Error();
 	}
 
-	if (set_highpass && set_lowpass && filtering_edit_lowpass->GetText().ToInt() != 0 && filtering_edit_highpass->GetText().ToInt() != 0 && (filtering_edit_lowpass->GetText().ToInt() < filtering_edit_highpass->GetText().ToInt()))
+	if (set_highpass && set_lowpass && I18n::ParseLocalizedInt(filtering_edit_lowpass->GetText()) != 0 && I18n::ParseLocalizedInt(filtering_edit_highpass->GetText()) != 0 && (I18n::ParseLocalizedInt(filtering_edit_lowpass->GetText()) < I18n::ParseLocalizedInt(filtering_edit_highpass->GetText())))
 	{
 		Utilities::ErrorMessage("Lowpass frequency is lower than Highpass frequency!");
 
@@ -565,7 +565,7 @@ Int BoCA::ConfigureLAME::SaveSettings()
 	config->SetIntValue(ConfigID, "Preset", preset);
 	config->SetIntValue(ConfigID, "SetBitrate", set_bitrate);
 	config->SetIntValue(ConfigID, "Bitrate", GetBitrate());
-	config->SetIntValue(ConfigID, "Ratio", (int) (basic_edit_ratio->GetText().ToFloat() * 100));
+	config->SetIntValue(ConfigID, "Ratio", (int) (I18n::ParseLocalizedFloat(basic_edit_ratio->GetText()) * 100));
 	config->SetIntValue(ConfigID, "SetQuality", set_quality);
 	config->SetIntValue(ConfigID, "Quality", 9 - quality);
 	config->SetIntValue(ConfigID, "StereoMode", misc_combo_stereomode->GetSelectedEntryNumber());
@@ -584,13 +584,13 @@ Int BoCA::ConfigureLAME::SaveSettings()
 	config->SetIntValue(ConfigID, "StrictISO", set_iso);
 	config->SetIntValue(ConfigID, "DisableFiltering", disable_filtering);
 	config->SetIntValue(ConfigID, "SetLowpass", set_lowpass);
-	config->SetIntValue(ConfigID, "Lowpass", filtering_edit_lowpass->GetText().ToInt());
+	config->SetIntValue(ConfigID, "Lowpass", I18n::ParseLocalizedInt(filtering_edit_lowpass->GetText()));
 	config->SetIntValue(ConfigID, "SetLowpassWidth", set_lowpass_width);
-	config->SetIntValue(ConfigID, "LowpassWidth", filtering_edit_lowpass_width->GetText().ToInt());
+	config->SetIntValue(ConfigID, "LowpassWidth", I18n::ParseLocalizedInt(filtering_edit_lowpass_width->GetText()));
 	config->SetIntValue(ConfigID, "SetHighpass", set_highpass);
-	config->SetIntValue(ConfigID, "Highpass", filtering_edit_highpass->GetText().ToInt());
+	config->SetIntValue(ConfigID, "Highpass", I18n::ParseLocalizedInt(filtering_edit_highpass->GetText()));
 	config->SetIntValue(ConfigID, "SetHighpassWidth", set_highpass_width);
-	config->SetIntValue(ConfigID, "HighpassWidth", filtering_edit_highpass_width->GetText().ToInt());
+	config->SetIntValue(ConfigID, "HighpassWidth", I18n::ParseLocalizedInt(filtering_edit_highpass_width->GetText()));
 	config->SetIntValue(ConfigID, "EnableATH", enable_ath);
 	config->SetIntValue(ConfigID, "ATHType", expert_combo_athtype->GetSelectedEntryNumber() - 1);
 	config->SetIntValue(ConfigID, "UseTNS", enable_tns);
@@ -772,7 +772,7 @@ Void BoCA::ConfigureLAME::SetBitrate()
 {
 	I18n	*i18n = I18n::Get();
 
-	basic_text_bitrate->SetText(i18n->TranslateString("%1 kbps", "Technical").Replace("%1", String::FromInt(GetBitrate())));
+	basic_text_bitrate->SetText(i18n->TranslateString("%1 kbps", "Technical").Replace("%1", I18n::LocalizeNumber(GetBitrate())));
 }
 
 Void BoCA::ConfigureLAME::SetQualityOption()
@@ -795,7 +795,7 @@ Void BoCA::ConfigureLAME::SetQualityOption()
 
 Void BoCA::ConfigureLAME::SetQuality()
 {
-	basic_text_quality->SetText(String::FromInt(9 - quality));
+	basic_text_quality->SetText(I18n::LocalizeNumber(9 - quality));
 }
 
 Void BoCA::ConfigureLAME::SetStereoMode()
@@ -810,7 +810,7 @@ Void BoCA::ConfigureLAME::SetVBRQuality()
 
 	if ((vbrquality + 1) % 10 == 0) txt.Append(".0");
 
-	vbr_text_quality->SetText(txt);
+	vbr_text_quality->SetText(I18n::LocalizeNumberString(txt));
 }
 
 Void BoCA::ConfigureLAME::SetVBRMode()
@@ -914,12 +914,12 @@ Void BoCA::ConfigureLAME::SetVBRMode()
 
 Void BoCA::ConfigureLAME::SetABRBitrate()
 {
-	if (!vbr_edit_abrbitrate->IsFocussed()) vbr_edit_abrbitrate->SetText(String::FromInt(abrbitrate));
+	if (!vbr_edit_abrbitrate->IsFocussed()) vbr_edit_abrbitrate->SetText(I18n::LocalizeNumberString(String::FromInt(abrbitrate)));
 }
 
 Void BoCA::ConfigureLAME::SetABRBitrateByEditBox()
 {
-	vbr_slider_abrbitrate->SetValue(vbr_edit_abrbitrate->GetText().ToInt());
+	vbr_slider_abrbitrate->SetValue(I18n::ParseLocalizedInt(vbr_edit_abrbitrate->GetText()));
 }
 
 Void BoCA::ConfigureLAME::SetMinVBRBitrateOption()
@@ -954,7 +954,7 @@ Void BoCA::ConfigureLAME::SetMinVBRBitrate()
 {
 	I18n	*i18n = I18n::Get();
 
-	misc_text_min_brate_kbps->SetText(i18n->TranslateString("%1 kbps", "Technical").Replace("%1", String::FromInt(GetMinVBRBitrate())));
+	misc_text_min_brate_kbps->SetText(i18n->TranslateString("%1 kbps", "Technical").Replace("%1", I18n::LocalizeNumber(GetMinVBRBitrate())));
 
 	if (min_vbr_brate > max_vbr_brate)
 	{
@@ -966,7 +966,7 @@ Void BoCA::ConfigureLAME::SetMaxVBRBitrate()
 {
 	I18n	*i18n = I18n::Get();
 
-	misc_text_max_brate_kbps->SetText(i18n->TranslateString("%1 kbps", "Technical").Replace("%1", String::FromInt(GetMaxVBRBitrate())));
+	misc_text_max_brate_kbps->SetText(i18n->TranslateString("%1 kbps", "Technical").Replace("%1", I18n::LocalizeNumber(GetMaxVBRBitrate())));
 
 	if (max_vbr_brate < min_vbr_brate)
 	{

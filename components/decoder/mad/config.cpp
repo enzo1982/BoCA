@@ -1,5 +1,5 @@
  /* BoCA - BonkEnc Component Architecture
-  * Copyright (C) 2007-2017 Robert Kausch <robert.kausch@freac.org>
+  * Copyright (C) 2007-2026 Robert Kausch <robert.kausch@freac.org>
   *
   * This program is free software; you can redistribute it and/or
   * modify it under the terms of the GNU General Public License as
@@ -25,7 +25,7 @@ BoCA::ConfigureMAD::ConfigureMAD()
 
 	group_decoding		= new GroupBox(i18n->TranslateString("Decoding"), Point(7, 11), Size(200, 41));
 
-	check_enable24bit	= new CheckBox(i18n->TranslateString("Enable 24 bit decoding"), Point(10, 14), Size(180, 0), &enable24bit);
+	check_enable24bit	= new CheckBox(i18n->TranslateString("Enable %1 bit decoding").Replace("%1", I18n::LocalizeNumber(24)), Point(10, 14), Size(180, 0), &enable24bit);
 
 	group_decoding->Add(check_enable24bit);
 

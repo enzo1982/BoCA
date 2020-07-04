@@ -1,5 +1,5 @@
  /* BoCA - BonkEnc Component Architecture
-  * Copyright (C) 2007-2018 Robert Kausch <robert.kausch@freac.org>
+  * Copyright (C) 2007-2026 Robert Kausch <robert.kausch@freac.org>
   *
   * This program is free software; you can redistribute it and/or
   * modify it under the terms of the GNU General Public License as
@@ -126,7 +126,7 @@ Int BoCA::ConfigureBlade::SaveSettings()
 
 Void BoCA::ConfigureBlade::SetBitrate()
 {
-	text_bit->SetText(String::FromInt(GetBitrate()).Append(" kbit"));
+	text_bit->SetText(I18n::LocalizeNumber(GetBitrate()).Append(" kbit"));
 }
 
 Int BoCA::ConfigureBlade::GetBitrate()
