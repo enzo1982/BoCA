@@ -5,7 +5,6 @@
   <version>1.0</version>
   <id>nero-enc</id>
   <type>encoder</type>
-  <replace>faac-enc</replace>
   <replace>voaacenc-enc</replace>
   <format>
     <name>MPEG-4 AAC Files</name>

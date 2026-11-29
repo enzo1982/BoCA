@@ -12,7 +12,6 @@
 
 #include <boca.h>
 #include "worker.h"
-#include "dllinterface.h"
 
 BoCA_BEGIN_COMPONENT(EncoderFAAC)
 
@@ -31,11 +30,14 @@ namespace BoCA
 			Int			 nextWorker;
 
 			Int			 frameSize;
+			Int			 granuleSize;
 
 			Int			 blockSize;
 			Int			 overlap;
 
+			Int64			 totalFrames;
 			Int64			 totalSamples;
+			Int			 delaySamples;
 
 			Buffer<int16_t>		 samplesBuffer;
 

@@ -39,7 +39,6 @@ const String &BoCA::EncoderFDKAAC::GetComponentSpecs()
 		    <version>1.0</version>									\
 		    <id>fdkaac-enc</id>										\
 		    <type>encoder</type>									\
-		    <replace>faac-enc</replace>									\
 		    <replace>voaacenc-enc</replace>								\
 														\
 		";

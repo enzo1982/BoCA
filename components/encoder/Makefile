@@ -4,7 +4,7 @@ BOCA_PATH = ../..
 
 include $(dir $(firstword $(MAKEFILE_LIST)))/$(BOCA_PATH)/Makefile-options
 
-FOLDERS = fdkaac flac lame mac meh opus sndfile speex vorbis
+FOLDERS = faac fdkaac flac lame mac meh opus sndfile speex vorbis
 
 ifeq ($(USE_WINE),True)
 	FOLDERS += coreaudioconnect

@@ -1,5 +1,5 @@
  /* BoCA - BonkEnc Component Architecture
-  * Copyright (C) 2007-2017 Robert Kausch <robert.kausch@freac.org>
+  * Copyright (C) 2007-2026 Robert Kausch <robert.kausch@freac.org>
   *
   * This program is free software; you can redistribute it and/or
   * modify it under the terms of the GNU General Public License as
@@ -49,7 +49,11 @@ namespace BoCA
 			OptionBox		*option_extension_m4r;
 			OptionBox		*option_extension_mp4;
 
-			Layer			*layer_quality;
+			Layer			*layer_codec;
+
+			GroupBox		*group_codec;
+			Text			*text_codec;
+			ComboBox		*combo_codec;
 
 			GroupBox		*group_bitrate;
 			Slider			*slider_bitrate;
@@ -71,6 +75,8 @@ namespace BoCA
 			Text			*text_bandwidth;
 			EditBox			*edit_bandwidth;
 
+			Array<UnsignedInt>	 codecs;
+
 			Int			 mpegVersion;
 			Int			 bitrate;
 			Bool			 allowjs;
@@ -80,7 +86,10 @@ namespace BoCA
 			Bool			 allowID3;
 			Int			 fileFormat;
 			Int			 fileExtension;
+
+			Void			 FillCodecs();
 		slots:
+			Void			 SetCodec();
 			Void			 SetBitrate();
 			Void			 SetBitrateByEditBox();
 			Void			 SetQuality();

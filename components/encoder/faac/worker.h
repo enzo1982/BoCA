@@ -1,5 +1,5 @@
  /* BoCA - BonkEnc Component Architecture
-  * Copyright (C) 2007-2020 Robert Kausch <robert.kausch@freac.org>
+  * Copyright (C) 2007-2026 Robert Kausch <robert.kausch@freac.org>
   *
   * This program is free software; you can redistribute it and/or
   * modify it under the terms of the GNU General Public License as
@@ -18,35 +18,37 @@ namespace BoCA
 	class SuperWorker : public Threads::Thread
 	{
 		private:
-			Threads::Semaphore		 processSignal;
-			Threads::Semaphore		 readySignal;
+			Threads::Semaphore	 processSignal;
+			Threads::Semaphore	 readySignal;
 
-			faacEncHandle			 handle;
+			faac_encoder		*handle;
 
-			Format				 format;
+			Format			 format;
 
-			Int				 frameSize;
-			Int				 maxPacketSize;
+			Int			 frameSize;
+			Int			 maxPacketSize;
 
-			Buffer<int16_t>			 samplesBuffer;
+			Buffer<int16_t>		 samplesBuffer;
 
-			Buffer<unsigned char>		 packetBuffer;
-			Array<Int>			 packetSizes;
+			Buffer<uint8_t>		 packetBuffer;
+			Array<Int>		 packetSizes;
 
-			Bool				 flush;
-			Bool				 quit;
+			Bool			 flush;
+			Bool			 quit;
 
-			Int				 Run();
+			Int			 Run();
 		public:
-							 SuperWorker(const Config *, const Format &);
-							~SuperWorker();
+			static Bool		 SetupEncoderParameters(const Config *, const Format &, faac_params *);
 
-			Void				 Encode(const Buffer<int16_t> &, Int, Int, Bool);
-			Void				 WaitUntilReady();
+						 SuperWorker(const Config *, const Format &);
+						~SuperWorker();
 
-			Int				 Quit();
+			Void			 Encode(const Buffer<int16_t> &, Int, Int, Bool);
+			Void			 WaitUntilReady();
 
-			const Buffer<unsigned char>	&GetPackets() const	{ return packetBuffer; };
-			const Array<Int>		&GetPacketSizes() const	{ return packetSizes; };
+			Int			 Quit();
+
+			const Buffer<uint8_t>	&GetPackets() const	{ return packetBuffer; };
+			const Array<Int>	&GetPacketSizes() const	{ return packetSizes; };
 	};
 };

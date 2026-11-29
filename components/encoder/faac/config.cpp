@@ -19,8 +19,10 @@ BoCA::ConfigureFAAC::ConfigureFAAC()
 {
 	const Config	*config = Config::Get();
 
+	Int	 aacType = config->GetIntValue(ConfigID, "AACType", FAAC_OBJ_AUTO);
+
 	mpegVersion	= config->GetIntValue(ConfigID, "MPEGVersion", 0);
-	bitrate		= config->GetIntValue(ConfigID, "Bitrate", 96);
+	bitrate		= config->GetIntValue(ConfigID, "Bitrate", 64);
 	allowjs		= config->GetIntValue(ConfigID, "AllowJS", True);
 	usetns		= config->GetIntValue(ConfigID, "UseTNS", False);
 	setQuality	= config->GetIntValue(ConfigID, "SetQuality", True);
@@ -89,11 +91,31 @@ BoCA::ConfigureFAAC::ConfigureFAAC()
 	group_extension->Add(option_extension_m4r);
 	group_extension->Add(option_extension_mp4);
 
+	i18n->SetContext("Encoders::AAC::Codec");
+
+	layer_codec		= new Layer(i18n->TranslateString("Codec"));
+
+	group_codec		= new GroupBox(i18n->TranslateString("Audio codec"), Point(7, 11), Size(517, 43));
+
+	text_codec		= new Text(i18n->AddColon(i18n->TranslateString("Audio codec")), Point(10, 15));
+
+	combo_codec		= new ComboBox(Point(text_codec->GetUnscaledTextSize().cx + 17, 12), Size(group_codec->GetWidth() - text_codec->GetUnscaledTextSize().cx - 27, 0));
+
+	FillCodecs();
+
+	/* Select configured codec or fall back to AAC-LC if unavailable.
+	 */
+	foreach (Int codec, codecs) if (codec == FAAC_OBJ_LC) combo_codec->SelectNthEntry(foreachindex);
+	foreach (Int codec, codecs) if (codec == aacType    ) combo_codec->SelectNthEntry(foreachindex);
+
+	combo_codec->onSelectEntry.Connect(&ConfigureFAAC::SetCodec, this);
+
+	group_codec->Add(text_codec);
+	group_codec->Add(combo_codec);
+
 	i18n->SetContext("Encoders::AAC::Quality");
 
-	layer_quality		= new Layer(i18n->TranslateString("Quality"));
-
-	group_bitrate		= new GroupBox(i18n->TranslateString("Bitrate / Quality"), Point(7, 11), Size(320, 65));
+	group_bitrate		= new GroupBox(i18n->TranslateString("Bitrate / Quality"), Point(7, 66), Size(320, 65));
 
 	option_bitrate		= new OptionBox(i18n->AddColon(i18n->TranslateString("Bitrate per channel")), Point(10, 13), Size(150, 0), &setQuality, 0);
 	option_bitrate->onAction.Connect(&ConfigureFAAC::ToggleBitrateQuality, this);
@@ -135,19 +157,19 @@ BoCA::ConfigureFAAC::ConfigureFAAC()
 	group_bitrate->Add(edit_quality);
 	group_bitrate->Add(text_quality_percent);
 
-	group_js		= new GroupBox(i18n->TranslateString("Stereo mode"), Point(335, 11), Size(189, 42));
+	group_js		= new GroupBox(i18n->TranslateString("Stereo mode"), Point(335, 66), Size(189, 42));
 
 	check_js		= new CheckBox(i18n->TranslateString("Allow Joint Stereo"), Point(10, 13), Size(168, 0), &allowjs);
 
 	group_js->Add(check_js);
 
-	group_tns		= new GroupBox(i18n->TranslateString("Temporal Noise Shaping"), Point(335, 65), Size(189, 42));
+	group_tns		= new GroupBox(i18n->TranslateString("Temporal Noise Shaping"), Point(335, 120), Size(189, 42));
 
 	check_tns		= new CheckBox(i18n->TranslateString("Use Temporal Noise Shaping"), Point(10, 13), Size(168, 0), &usetns);
 
 	group_tns->Add(check_tns);
 
-	group_bandwidth		= new GroupBox(i18n->TranslateString("Maximum bandwidth"), Point(7, 88), Size(320, 43));
+	group_bandwidth		= new GroupBox(i18n->TranslateString("Maximum bandwidth"), Point(7, 143), Size(320, 43));
 
 	text_bandwidth		= new Text(i18n->AddColon(i18n->TranslateString("Maximum AAC frequency bandwidth to use (Hz)")), Point(11, 15));
 
@@ -157,17 +179,18 @@ BoCA::ConfigureFAAC::ConfigureFAAC()
 	group_bandwidth->Add(text_bandwidth);
 	group_bandwidth->Add(edit_bandwidth);
 
+	SetCodec();
 	SetBitrate();
 	SetQuality();
 	SetFileFormat();
 
 	ToggleBitrateQuality();
 
-	tabwidget->SetSize(Size(Math::Max(535, group_id3v2->GetWidth() + 18), Math::Max(193, group_id3v2->GetHeight() + 118)));
+	tabwidget->SetSize(Size(Math::Max(535, group_id3v2->GetWidth() + 18), Math::Max(248, group_id3v2->GetHeight() + 118)));
 
 	Add(tabwidget);
 
-	tabwidget->Add(layer_quality);
+	tabwidget->Add(layer_codec);
 	tabwidget->Add(layer_format);
 
 	layer_format->Add(group_version);
@@ -175,10 +198,11 @@ BoCA::ConfigureFAAC::ConfigureFAAC()
 	layer_format->Add(group_extension);
 	layer_format->Add(group_id3v2);
 
-	layer_quality->Add(group_bitrate);
-	layer_quality->Add(group_js);
-	layer_quality->Add(group_tns);
-	layer_quality->Add(group_bandwidth);
+	layer_codec->Add(group_codec);
+	layer_codec->Add(group_bitrate);
+	layer_codec->Add(group_js);
+	layer_codec->Add(group_tns);
+	layer_codec->Add(group_bandwidth);
 
 	SetSize(tabwidget->GetSize() + Size(14, 14));
 }
@@ -187,7 +211,7 @@ BoCA::ConfigureFAAC::~ConfigureFAAC()
 {
 	DeleteObject(tabwidget);
 	DeleteObject(layer_format);
-	DeleteObject(layer_quality);
+	DeleteObject(layer_codec);
 
 	DeleteObject(group_version);
 	DeleteObject(option_version_mpeg2);
@@ -205,6 +229,9 @@ BoCA::ConfigureFAAC::~ConfigureFAAC()
 	DeleteObject(text_note);
 	DeleteObject(text_id3v2);
 
+	DeleteObject(group_codec);
+	DeleteObject(text_codec);
+	DeleteObject(combo_codec);
 	DeleteObject(group_bitrate);
 	DeleteObject(option_bitrate);
 	DeleteObject(slider_bitrate);
@@ -233,7 +260,10 @@ Int BoCA::ConfigureFAAC::SaveSettings()
 	if (aacQuality <  10) aacQuality =  10;
 	if (aacQuality > 500) aacQuality = 500;
 
+	Int	 aacType = codecs.GetNth(combo_codec->GetSelectedEntryNumber());
+
 	config->SetIntValue(ConfigID, "MPEGVersion", mpegVersion);
+	config->SetIntValue(ConfigID, "AACType", aacType);
 	config->SetIntValue(ConfigID, "Bitrate", bitrate);
 	config->SetIntValue(ConfigID, "AllowJS", allowjs);
 	config->SetIntValue(ConfigID, "UseTNS", usetns);
@@ -245,6 +275,60 @@ Int BoCA::ConfigureFAAC::SaveSettings()
 	config->SetIntValue(ConfigID, "MP4FileExtension", fileExtension);
 
 	return Success();
+}
+
+Void BoCA::ConfigureFAAC::FillCodecs()
+{
+	I18n	*i18n = I18n::Get();
+
+	i18n->SetContext("Encoders::AAC::Codec");
+
+	/* Query library for supported object types.
+	 */
+	faac_library_info	 info = { sizeof(faac_library_info) };
+
+	ex_faac_get_library_info(&info);
+
+	codecs.RemoveAll();
+	combo_codec->RemoveAllEntries();
+
+	if (info.flags & FAAC_LIB_SBR) { combo_codec->AddEntry(i18n->TranslateString("auto select"));	codecs.Add(FAAC_OBJ_AUTO);	}
+
+				       { combo_codec->AddEntry("MPEG AAC Low Complexity");		codecs.Add(FAAC_OBJ_LC);	}
+
+	if (info.flags & FAAC_LIB_SBR) { combo_codec->AddEntry("MPEG AAC High Efficiency");		codecs.Add(FAAC_OBJ_HE_AAC_V1); }
+	if (info.flags & FAAC_LIB_PS ) { combo_codec->AddEntry("MPEG AAC High Efficiency v2");		codecs.Add(FAAC_OBJ_HE_AAC_V2); }
+}
+
+Void BoCA::ConfigureFAAC::SetCodec()
+{
+	Int	 aacType = codecs.GetNth(combo_codec->GetSelectedEntryNumber());
+
+	/* Bandwidth setting applies to AAC-LC only.
+	 */
+	if (aacType == FAAC_OBJ_LC) group_bandwidth->Activate();
+	else			    group_bandwidth->Deactivate();
+
+	/* Set bitrate range for AAC type.
+	 */
+	switch (aacType)
+	{
+		case FAAC_OBJ_AUTO:
+		case FAAC_OBJ_LC:
+			slider_bitrate->SetRange(8, 256);
+
+			break;
+		case FAAC_OBJ_HE_AAC_V1:
+			slider_bitrate->SetRange(8, 64);
+
+			break;
+		case FAAC_OBJ_HE_AAC_V2:
+			slider_bitrate->SetRange(8, 32);
+
+			break;
+	}
+
+	SetBitrate();
 }
 
 Void BoCA::ConfigureFAAC::SetBitrate()

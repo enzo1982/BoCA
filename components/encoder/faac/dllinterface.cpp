@@ -15,12 +15,13 @@
 
 using namespace BoCA;
 
-FAACENCOPEN			 ex_faacEncOpen				= NIL;
-FAACENCGETCURRENTCONFIGURATION	 ex_faacEncGetCurrentConfiguration	= NIL;
-FAACENCSETCONFIGURATION		 ex_faacEncSetConfiguration		= NIL;
-FAACENCGETDECODERSPECIFICINFO	 ex_faacEncGetDecoderSpecificInfo	= NIL;
-FAACENCENCODE			 ex_faacEncEncode			= NIL;
-FAACENCCLOSE			 ex_faacEncClose			= NIL;
+FAAC_PARAMS_INIT	 ex_faac_params_init		= NIL;
+FAAC_ENCODER_OPEN	 ex_faac_encoder_open		= NIL;
+FAAC_ENCODER_GET_INFO	 ex_faac_encoder_get_info	= NIL;
+FAAC_ENCODER_ASC	 ex_faac_encoder_asc		= NIL;
+FAAC_ENCODER_ENCODE	 ex_faac_encoder_encode		= NIL;
+FAAC_ENCODER_CLOSE	 ex_faac_encoder_close		= NIL;
+FAAC_GET_LIBRARY_INFO	 ex_faac_get_library_info	= NIL;
 
 DynamicLoader *faacdll	= NIL;
 
@@ -30,19 +31,27 @@ Bool LoadFAACDLL()
 
 	if (faacdll == NIL) return False;
 
-	ex_faacEncOpen				= (FAACENCOPEN) faacdll->GetFunctionAddress("faacEncOpen");
-	ex_faacEncGetCurrentConfiguration	= (FAACENCGETCURRENTCONFIGURATION) faacdll->GetFunctionAddress("faacEncGetCurrentConfiguration");
-	ex_faacEncSetConfiguration		= (FAACENCSETCONFIGURATION) faacdll->GetFunctionAddress("faacEncSetConfiguration");
-	ex_faacEncGetDecoderSpecificInfo	= (FAACENCGETDECODERSPECIFICINFO) faacdll->GetFunctionAddress("faacEncGetDecoderSpecificInfo");
-	ex_faacEncEncode			= (FAACENCENCODE) faacdll->GetFunctionAddress("faacEncEncode");
-	ex_faacEncClose				= (FAACENCCLOSE) faacdll->GetFunctionAddress("faacEncClose");
+	ex_faac_params_init		= (FAAC_PARAMS_INIT) faacdll->GetFunctionAddress("faac_params_init");
+	ex_faac_encoder_open		= (FAAC_ENCODER_OPEN) faacdll->GetFunctionAddress("faac_encoder_open");
+	ex_faac_encoder_get_info	= (FAAC_ENCODER_GET_INFO) faacdll->GetFunctionAddress("faac_encoder_get_info");
+	ex_faac_encoder_asc		= (FAAC_ENCODER_ASC) faacdll->GetFunctionAddress("faac_encoder_asc");
+	ex_faac_encoder_encode		= (FAAC_ENCODER_ENCODE) faacdll->GetFunctionAddress("faac_encoder_encode");
+	ex_faac_encoder_close		= (FAAC_ENCODER_CLOSE) faacdll->GetFunctionAddress("faac_encoder_close");
+	ex_faac_get_library_info	= (FAAC_GET_LIBRARY_INFO) faacdll->GetFunctionAddress("faac_get_library_info");
 
-	if (ex_faacEncOpen			== NIL ||
-	    ex_faacEncGetCurrentConfiguration	== NIL ||
-	    ex_faacEncSetConfiguration		== NIL ||
-	    ex_faacEncGetDecoderSpecificInfo	== NIL ||
-	    ex_faacEncEncode			== NIL ||
-	    ex_faacEncClose			== NIL) { FreeFAACDLL(); return False; }
+	if (ex_faac_params_init		== NIL ||
+	    ex_faac_encoder_open	== NIL ||
+	    ex_faac_encoder_get_info	== NIL ||
+	    ex_faac_encoder_asc		== NIL ||
+	    ex_faac_encoder_encode	== NIL ||
+	    ex_faac_encoder_close	== NIL ||
+	    ex_faac_get_library_info	== NIL) { FreeFAACDLL(); return False; }
+
+	/* Check library interface version.
+	 */
+	faac_library_info	 info = { sizeof(faac_library_info) };
+
+	if (ex_faac_get_library_info(&info) != FAAC_OK || info.struct_size != sizeof(info)) { FreeFAACDLL(); return False; }
 
 	return True;
 }

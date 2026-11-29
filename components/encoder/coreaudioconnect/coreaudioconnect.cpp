@@ -55,7 +55,6 @@ const String &BoCA::EncoderCoreAudioConnect::GetComponentSpecs()
 		    <version>1.0</version>								\
 		    <id>coreaudio-enc</id>								\
 		    <type>encoder</type>								\
-		    <replace>faac-enc</replace>								\
 		    <replace>voaacenc-enc</replace>							\
 		    <replace>ffmpeg-alac-enc</replace>							\
 		    <format>										\

@@ -89,14 +89,11 @@ const String &BoCA::EncoderFAAC::GetComponentSpecs()
 														\
 		");
 
-		unsigned long	 samplesSize;
-		unsigned long	 bufferSize;
+		faac_library_info	 info = { sizeof(faac_library_info) };
 
-		faacEncHandle	 faac = ex_faacEncOpen(44100, 2, &samplesSize, &bufferSize);
+		ex_faac_get_library_info(&info);
 
-		componentSpecs.Replace("%VERSION%", String("v").Append(ex_faacEncGetCurrentConfiguration(faac)->name));
-
-		ex_faacEncClose(faac);
+		componentSpecs.Replace("%VERSION%", String("v").Append(info.version));
 	}
 
 	return componentSpecs;
@@ -120,11 +117,14 @@ BoCA::EncoderFAAC::EncoderFAAC()
 	muxer	     = NIL;
 
 	frameSize    = 0;
+	granuleSize  = 1024;
 
 	blockSize    = 128;
 	overlap	     = 8;
 
+	totalFrames  = 0;
 	totalSamples = 0;
+	delaySamples = 0;
 
 	nextWorker   = 0;
 }
@@ -151,25 +151,33 @@ Bool BoCA::EncoderFAAC::Activate()
 	if (!boca.ComponentExists("mp4-mux")) config->SetIntValue(ConfigureFAAC::ConfigID, "MP4Container", False);
 
 	Bool	 mp4Container = config->GetIntValue(ConfigureFAAC::ConfigID, "MP4Container", True);
-	Int	 mpegVersion  = config->GetIntValue(ConfigureFAAC::ConfigID, "MPEGVersion", 0);
 
-	/* Create FAAC encoder.
+	/* Create FAAC encoder using the same parameters as the workers.
 	 */
-	unsigned long	 samplesSize = 0;
-	unsigned long	 bufferSize  = 0;
+	faac_params	 params;
+	faac_encoder	*handle = NIL;
+	faac_status	 status = FAAC_ERR_INVALID_ARGUMENT;
 
-	faacEncHandle	 handle = ex_faacEncOpen(format.rate, format.channels, &samplesSize, &bufferSize);
+	if (SuperWorker::SetupEncoderParameters(config, format, &params)) status = ex_faac_encoder_open(&params, &handle);
 
-	/* Set encoder parameters.
+	/* Get encoder information.
 	 */
-	faacEncConfigurationPtr	 fConfig = ex_faacEncGetCurrentConfiguration(handle);
+	faac_encoder_info	 info = { sizeof(faac_encoder_info) };
 
-	fConfig->mpegVersion	= mp4Container ? MPEG4 : mpegVersion;
-	fConfig->aacObjectType	= LOW;
+	if (status == FAAC_OK) status = ex_faac_encoder_get_info(handle, &info);
 
-	ex_faacEncSetConfiguration(handle, fConfig);
+	if (status != FAAC_OK || info.frame_samples == 0)
+	{
+		ex_faac_encoder_close(&handle);
 
-	frameSize = samplesSize / format.channels;
+		errorString = "Could not initialize FAAC encoder! Please check the configuration!";
+		errorState  = True;
+
+		return False;
+	}
+
+	frameSize    = info.frame_samples;
+	delaySamples = info.encoder_delay;
 
 	/* Check whether to use MP4 container.
 	 */
@@ -177,13 +185,14 @@ Bool BoCA::EncoderFAAC::Activate()
 	{
 		/* Get codec configuration.
 		 */
-		unsigned char		*buffer = NIL;
+		const uint8_t	*buffer	    = NIL;
+		uint32_t	 bufferSize = 0;
 
-		ex_faacEncGetDecoderSpecificInfo(handle, &buffer, &bufferSize);
+		if (ex_faac_encoder_asc(handle, &buffer, &bufferSize) != FAAC_OK) bufferSize = 0;
 
 		Buffer<UnsignedByte>	 codecConfig(bufferSize);
 
-		memcpy(codecConfig, buffer, bufferSize);
+		if (bufferSize > 0) memcpy(codecConfig, buffer, bufferSize);
 
 		/* Create MP4 muxer.
 		 */
@@ -197,7 +206,7 @@ Bool BoCA::EncoderFAAC::Activate()
 
 			muxer->SetCodec(MUXER_CODEC_AAC);
 			muxer->SetCodecConfig(codecConfig);
-			muxer->SetTimeScale(format.rate);
+			muxer->SetTimeScale(format.rate * granuleSize / frameSize);
 		}
 
 		if (muxer == NIL || !muxer->Open(MUXER_MODE_WRITE))
@@ -206,15 +215,16 @@ Bool BoCA::EncoderFAAC::Activate()
 
 			muxer = NIL;
 
-			ex_faacEncClose(handle);
+			ex_faac_encoder_close(&handle);
 
 			return False;
 		}
 
+		totalFrames  = 0;
 		totalSamples = 0;
 	}
 
-	ex_faacEncClose(handle);
+	ex_faac_encoder_close(&handle);
 
 	/* Write ID3v2 tag if requested.
 	 */
@@ -286,7 +296,11 @@ Bool BoCA::EncoderFAAC::Deactivate()
 
 		/* Write gapless information.
 		 */
-		muxer->SetGaplessInfo(frameSize, frameSize - totalSamples % frameSize, totalSamples);
+		Float	 sbrRatio   = Float(frameSize) / granuleSize;
+		Int64	 delayValue = Math::Floor(delaySamples / sbrRatio);
+		Int64	 totalValue = Math::Ceil(totalSamples / sbrRatio);
+
+		muxer->SetGaplessInfo(delayValue, Math::Max((Int64) 0, totalFrames * granuleSize - totalValue - delayValue), totalValue);
 		muxer->Close();
 
 		/* Close output file as tagger needs to modify it.
@@ -469,7 +483,9 @@ Int BoCA::EncoderFAAC::ProcessPackets(const Buffer<unsigned char> &packets, cons
 		if (i <	overlap && !first)	continue;
 		if (packetSizes.GetNth(i) == 0) continue;
 
-		if (muxer != NIL) muxer->WritePacket(packets + offset, packetSizes.GetNth(i), muxer->GetDuration() + frameSize, PACKET_FLAG_NONE);
+		totalFrames++;
+
+		if (muxer != NIL) muxer->WritePacket(packets + offset, packetSizes.GetNth(i), totalFrames * granuleSize, PACKET_FLAG_NONE);
 		else		  driver->WriteData(packets + offset, packetSizes.GetNth(i));
 
 		offset	   += packetSizes.GetNth(i);
@@ -526,12 +542,13 @@ Bool BoCA::EncoderFAAC::ConvertArguments(Config *config)
 	if (!config->GetIntValue("Settings", "UserSpecifiedConfig", False))
 	{
 		config->SetIntValue(ConfigureFAAC::ConfigID, "MPEGVersion", 0);
+		config->SetIntValue(ConfigureFAAC::ConfigID, "AACType", FAAC_OBJ_AUTO);
 
 		config->SetIntValue(ConfigureFAAC::ConfigID, "MP4Container", True);
 		config->SetIntValue(ConfigureFAAC::ConfigID, "SetQuality", True);
 
 		config->SetIntValue(ConfigureFAAC::ConfigID, "AACQuality", 150);
-		config->SetIntValue(ConfigureFAAC::ConfigID, "Bitrate", 96);
+		config->SetIntValue(ConfigureFAAC::ConfigID, "Bitrate", 64);
 	}
 
 	/* Get command line settings.
@@ -540,7 +557,7 @@ Bool BoCA::EncoderFAAC::ConvertArguments(Config *config)
 	Bool	 useABR	 = config->GetIntValue(encoderID, "Set ABR bitrate per channel", !config->GetIntValue(ConfigureFAAC::ConfigID, "SetQuality", True));
 
 	Int	 quality = config->GetIntValue(ConfigureFAAC::ConfigID, "AACQuality", 150);
-	Int	 bitrate = config->GetIntValue(ConfigureFAAC::ConfigID, "Bitrate", 96);
+	Int	 bitrate = config->GetIntValue(ConfigureFAAC::ConfigID, "Bitrate", 64);
 
 	if (config->GetIntValue(encoderID, "Set VBR quality", False))		  quality = config->GetIntValue(encoderID, "VBR quality", quality);
 	if (config->GetIntValue(encoderID, "Set ABR bitrate per channel", False)) bitrate = config->GetIntValue(encoderID, "ABR bitrate per channel", bitrate);
