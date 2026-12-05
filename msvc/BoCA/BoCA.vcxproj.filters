@@ -159,7 +159,7 @@
     <ClCompile Include="..\..\runtime\common\metadata\device.cpp">
       <Filter>Quelldateien\common\metadata</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\runtime\common\metadata\discmetadata.cpp">
+    <ClCompile Include="..\..\runtime\common\metadata\remote.cpp">
       <Filter>Quelldateien\common\metadata</Filter>
     </ClCompile>
     <ClCompile Include="..\..\runtime\common\metadata\format.cpp">
@@ -308,7 +308,7 @@
     <ClInclude Include="..\..\include\boca\common\metadata\device.h">
       <Filter>Headerdateien\boca\common\metadata</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\include\boca\common\metadata\discmetadata.h">
+    <ClInclude Include="..\..\include\boca\common\metadata\remote.h">
       <Filter>Headerdateien\boca\common\metadata</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\boca\common\metadata\format.h">

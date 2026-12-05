@@ -14,7 +14,7 @@
 #define H_BOCA_AS_METADATACOMPONENT
 
 #include "component.h"
-#include "../common/metadata/discmetadata.h"
+#include "../common/metadata/remote.h"
 #include "../common/metadata/picture.h"
 
 namespace BoCA
@@ -29,14 +29,14 @@ namespace BoCA
 
 				virtual Int	 GetQueryKeys() const;
 
-				virtual Int	 Query(const DiscMetadata &, Array<MetadataMatch> &);
-				virtual Bool	 Read(const String &, DiscMetadata &);
+				virtual Int	 Query(const RecordData &, Array<MetadataMatch> &);
+				virtual Bool	 Read(const String &, RecordData &);
 
 				virtual String	 NormalizeRecordID(const String &);
 
 				virtual Int	 GetSubmitData() const;
 				virtual Int	 GetSubmitMethod() const;
-				virtual Bool	 Submit(const DiscMetadata &);
+				virtual Bool	 Submit(const RecordData &);
 
 				virtual Bool	 CanReadPictures() const;
 				virtual Bool	 ReadPictures(const String &, Array<Picture> &);

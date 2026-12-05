@@ -10,23 +10,28 @@
   * IMPLIED WARRANTIES, INCLUDING, WITHOUT LIMITATION, THE IMPLIED
   * WARRANTIES OF MERCHANTIBILITY AND FITNESS FOR A PARTICULAR PURPOSE. */
 
-#include <boca/common/metadata/discmetadata.h>
+#include <boca/common/metadata/remote.h>
 
-BoCA::DiscMetadata::DiscMetadata()
+BoCA::MetadataMatch::MetadataMatch()
+{
+	fuzzy = False;
+}
+
+BoCA::RecordData::RecordData()
 {
 	revision = -1;
 }
 
-BoCA::DiscMetadata::DiscMetadata(const DiscMetadata &oRecord)
+BoCA::RecordData::RecordData(const RecordData &oRecord)
 {
 	*this = oRecord;
 }
 
-BoCA::DiscMetadata::~DiscMetadata()
+BoCA::RecordData::~RecordData()
 {
 }
 
-BoCA::DiscMetadata &BoCA::DiscMetadata::operator =(const DiscMetadata &oRecord)
+BoCA::RecordData &BoCA::RecordData::operator =(const RecordData &oRecord)
 {
 	if (&oRecord == this) return *this;
 

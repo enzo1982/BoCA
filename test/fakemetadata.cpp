@@ -28,7 +28,7 @@ namespace BoCA
 				return METADATA_QUERY_KEY_TOC | METADATA_QUERY_KEY_ID;
 			}
 
-			Int			 Query(const DiscMetadata &known, Array<MetadataMatch> &matches)
+			Int			 Query(const RecordData &known, Array<MetadataMatch> &matches)
 			{
 				MetadataMatch	 match;
 
@@ -46,7 +46,7 @@ namespace BoCA
 				return METADATA_QUERY_RESULT_MULTIPLE;
 			}
 
-			Bool			 Read(const String &recordID, DiscMetadata &record)
+			Bool			 Read(const String &recordID, RecordData &record)
 			{
 				record.provider = "fake-metadata";
 				record.recordID = recordID;
@@ -77,7 +77,7 @@ namespace BoCA
 			Int			 GetSubmitData() const	 { return METADATA_SUBMIT_DATA_TOC; }
 			Int			 GetSubmitMethod() const { return METADATA_SUBMIT_BY_USER; }
 
-			Bool			 Submit(const DiscMetadata &record)
+			Bool			 Submit(const RecordData &record)
 			{
 				return record.recordID == "fake/1";
 			}

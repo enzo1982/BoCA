@@ -26,8 +26,8 @@ namespace BoCA
 
 			Int			 GetQueryKeys() const					{ return METADATA_QUERY_KEY_TEXT; }
 
-			Int			 Query(const DiscMetadata &, Array<MetadataMatch> &)	{ return METADATA_QUERY_RESULT_NONE; }
-			Bool			 Read(const String &, DiscMetadata &)			{ return False; }
+			Int			 Query(const RecordData &, Array<MetadataMatch> &)	{ return METADATA_QUERY_RESULT_NONE; }
+			Bool			 Read(const String &, RecordData &)			{ return False; }
 	};
 };
 

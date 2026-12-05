@@ -534,11 +534,11 @@ Bool BoCA::AS::ComponentSpecs::ParseXMLSpec(const String &xml)
 			else if (node->GetContent() == "deviceinfo")	type = COMPONENT_TYPE_DEVICEINFO;
 			else if (node->GetContent() == "dsp")		type = COMPONENT_TYPE_DSP;
 			else if (node->GetContent() == "extension")	type = COMPONENT_TYPE_EXTENSION;
+			else if (node->GetContent() == "metadata")	type = COMPONENT_TYPE_METADATA;
 			else if (node->GetContent() == "muxer")		type = COMPONENT_TYPE_MUXER;
 			else if (node->GetContent() == "playlist")	type = COMPONENT_TYPE_PLAYLIST;
 			else if (node->GetContent() == "tagger")	type = COMPONENT_TYPE_TAGGER;
 			else if (node->GetContent() == "verifier")	type = COMPONENT_TYPE_VERIFIER;
-			else if (node->GetContent() == "metadata")	type = COMPONENT_TYPE_METADATA;
 			else						type = COMPONENT_TYPE_UNKNOWN;
 
 			if (node->GetAttributeByName("threadSafe") != NIL) threadSafe = (node->GetAttributeByName("threadSafe")->GetContent() == "true");

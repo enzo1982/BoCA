@@ -371,7 +371,7 @@
     <ClCompile Include="..\..\runtime\common\communication\menu.cpp" />
     <ClCompile Include="..\..\runtime\common\communication\settings.cpp" />
     <ClCompile Include="..\..\runtime\common\metadata\device.cpp" />
-    <ClCompile Include="..\..\runtime\common\metadata\discmetadata.cpp" />
+    <ClCompile Include="..\..\runtime\common\metadata\remote.cpp" />
     <ClCompile Include="..\..\runtime\common\metadata\format.cpp" />
     <ClCompile Include="..\..\runtime\common\metadata\info.cpp" />
     <ClCompile Include="..\..\runtime\common\metadata\mcdi.cpp" />
@@ -646,7 +646,7 @@
     <ClInclude Include="..\..\include\boca\common\communication\menu.h" />
     <ClInclude Include="..\..\include\boca\common\communication\settings.h" />
     <ClInclude Include="..\..\include\boca\common\metadata\device.h" />
-    <ClInclude Include="..\..\include\boca\common\metadata\discmetadata.h" />
+    <ClInclude Include="..\..\include\boca\common\metadata\remote.h" />
     <ClInclude Include="..\..\include\boca\common\metadata\format.h" />
     <ClInclude Include="..\..\include\boca\common\metadata\info.h" />
     <ClInclude Include="..\..\include\boca\common\metadata\mcdi.h" />

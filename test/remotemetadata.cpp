@@ -21,7 +21,7 @@ using namespace smooth;
 
 using namespace BoCA;
 
-/* This tests the DiscMetadata type and the metadata component type.
+/* This tests the RecordData type and the metadata component type.
  */
 
 /* All values of a key in the other list of an Info.
@@ -38,9 +38,9 @@ static Array<String> OtherValues(const Info &info, const String &key)
 	return values;
 }
 
-static DiscMetadata SampleRecord()
+static RecordData SampleRecord()
 {
-	DiscMetadata	 record;
+	RecordData	 record;
 
 	record.provider = "fake-metadata";
 	record.recordID = "rock/12345678";
@@ -68,7 +68,7 @@ static DiscMetadata SampleRecord()
 	return record;
 }
 
-static Void CheckSame(const DiscMetadata &record, const String &context)
+static Void CheckSame(const RecordData &record, const String &context)
 {
 	Check(record.provider == "fake-metadata", String(context).Append(": provider"));
 	Check(record.recordID == "rock/12345678", String(context).Append(": recordID"));
@@ -84,9 +84,9 @@ static Void CheckSame(const DiscMetadata &record, const String &context)
 
 static Void CheckCopy()
 {
-	DiscMetadata	 record = SampleRecord();
-	DiscMetadata	 copy(record);
-	DiscMetadata	 assigned;
+	RecordData	 record = SampleRecord();
+	RecordData	 copy(record);
+	RecordData	 assigned;
 
 	assigned.provider = "other";
 	assigned.tracks.Add(Info());
@@ -99,7 +99,7 @@ static Void CheckCopy()
 	CheckSame(copy, "copy");
 	CheckSame(assigned, "assignment");
 
-	DiscMetadata	 empty;
+	RecordData	 empty;
 
 	Check(empty.revision == -1, "a new record has revision -1");
 
@@ -135,7 +135,7 @@ static Void CheckFakeComponent()
 
 	/* Query and read.
 	 */
-	DiscMetadata		 known;
+	RecordData		 known;
 	Array<MetadataMatch>	 matches;
 
 	known.disc.offsets = "2+96+48D5+9402";
@@ -149,7 +149,7 @@ static Void CheckFakeComponent()
 		Check(matches.GetNth(1).recordID == "fake/2" && matches.GetNth(1).title == "Second" && matches.GetNth(1).fuzzy, "second match");
 	}
 
-	DiscMetadata	 record;
+	RecordData	 record;
 
 	Check(component->Read("fake/1", record), "Read returns True");
 	Check(record.provider == "fake-metadata" && record.recordID == "fake/1" && record.revision == 7, "Read record identity");
@@ -192,7 +192,7 @@ static Void CheckMinimalComponent()
 	if (specs->type != COMPONENT_TYPE_METADATA) { delete specs; return; }
 
 	AS::MetadataComponent	*component = new AS::MetadataComponent(specs);
-	DiscMetadata		 record;
+	RecordData		 record;
 	Array<Picture>		 pictures;
 
 	Check(component->GetQueryKeys() == METADATA_QUERY_KEY_TEXT, "minimal GetQueryKeys");

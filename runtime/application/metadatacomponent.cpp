@@ -25,12 +25,12 @@ Int BoCA::AS::MetadataComponent::GetQueryKeys() const
 	return specs->func_GetQueryKeys(component);
 }
 
-Int BoCA::AS::MetadataComponent::Query(const DiscMetadata &known, Array<MetadataMatch> &matches)
+Int BoCA::AS::MetadataComponent::Query(const RecordData &known, Array<MetadataMatch> &matches)
 {
 	return specs->func_Query(component, &known, &matches);
 }
 
-Bool BoCA::AS::MetadataComponent::Read(const String &recordID, DiscMetadata &record)
+Bool BoCA::AS::MetadataComponent::Read(const String &recordID, RecordData &record)
 {
 	return specs->func_Read(component, recordID, &record);
 }
@@ -54,7 +54,7 @@ Int BoCA::AS::MetadataComponent::GetSubmitMethod() const
 	return specs->func_GetSubmitMethod(component);
 }
 
-Bool BoCA::AS::MetadataComponent::Submit(const DiscMetadata &record)
+Bool BoCA::AS::MetadataComponent::Submit(const RecordData &record)
 {
 	return specs->func_Submit(component, &record);
 }
@@ -71,5 +71,5 @@ Bool BoCA::AS::MetadataComponent::ReadPictures(const String &recordID, Array<Pic
 
 Void BoCA::AS::MetadataComponent::Cancel()
 {
-	if (specs->func_Cancel != NIL) specs->func_Cancel(component);
+	specs->func_Cancel(component);
 }

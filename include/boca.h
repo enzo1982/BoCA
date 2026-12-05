@@ -70,9 +70,8 @@ using namespace smooth;
 #include "boca/common/utilities.h"
 
 #include "boca/common/metadata/device.h"
-#include "boca/common/metadata/discmetadata.h"
 #include "boca/common/metadata/mcdi.h"
-#include "boca/common/metadata/proxyconfig.h"
+#include "boca/common/metadata/remote.h"
 #include "boca/common/metadata/track.h"
 
 #include "boca/common/communication/application.h"
@@ -257,14 +256,14 @@ using namespace smooth;
 	extern "C" {																																\
 		BOCA_EXPORT int BoCA_##componentName##_GetQueryKeys(const void *component)						{ return ((const BoCA::componentName *) component)->GetQueryKeys(); }									\
 																																		\
-		BOCA_EXPORT int BoCA_##componentName##_Query(void *component, const void *known, void *matches)				{ return ((BoCA::componentName *) component)->Query(*((const BoCA::DiscMetadata *) known), *((Array<BoCA::MetadataMatch> *) matches)); }	\
-		BOCA_EXPORT bool BoCA_##componentName##_Read(void *component, const wchar_t *recordID, void *record)			{ return ((BoCA::componentName *) component)->Read(recordID, *((BoCA::DiscMetadata *) record)); }					\
+		BOCA_EXPORT int BoCA_##componentName##_Query(void *component, const void *known, void *matches)				{ return ((BoCA::componentName *) component)->Query(*((const BoCA::RecordData *) known), *((Array<BoCA::MetadataMatch> *) matches)); }	\
+		BOCA_EXPORT bool BoCA_##componentName##_Read(void *component, const wchar_t *recordID, void *record)			{ return ((BoCA::componentName *) component)->Read(recordID, *((BoCA::RecordData *) record)); }					\
 																																		\
 		BOCA_EXPORT void BoCA_##componentName##_NormalizeRecordID(void *component, const wchar_t *input, void *result)		{ *((String *) result) = ((BoCA::componentName *) component)->NormalizeRecordID(input); }						\
 																																		\
 		BOCA_EXPORT int BoCA_##componentName##_GetSubmitData(const void *component)						{ return ((const BoCA::componentName *) component)->GetSubmitData(); }									\
 		BOCA_EXPORT int BoCA_##componentName##_GetSubmitMethod(const void *component)						{ return ((const BoCA::componentName *) component)->GetSubmitMethod(); }								\
-		BOCA_EXPORT bool BoCA_##componentName##_Submit(void *component, const void *record)					{ return ((BoCA::componentName *) component)->Submit(*((const BoCA::DiscMetadata *) record)); }					\
+		BOCA_EXPORT bool BoCA_##componentName##_Submit(void *component, const void *record)					{ return ((BoCA::componentName *) component)->Submit(*((const BoCA::RecordData *) record)); }					\
 																																		\
 		BOCA_EXPORT bool BoCA_##componentName##_CanReadPictures(const void *component)						{ return ((const BoCA::componentName *) component)->CanReadPictures(); }								\
 		BOCA_EXPORT bool BoCA_##componentName##_ReadPictures(void *component, const wchar_t *recordID, void *pictures)		{ return ((BoCA::componentName *) component)->ReadPictures(recordID, *((Array<BoCA::Picture> *) pictures)); }				\

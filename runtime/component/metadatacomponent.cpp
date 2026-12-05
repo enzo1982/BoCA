@@ -40,7 +40,7 @@ Int BoCA::CS::MetadataComponent::GetSubmitMethod() const
 	return METADATA_SUBMIT_BY_PROVIDER;
 }
 
-Bool BoCA::CS::MetadataComponent::Submit(const DiscMetadata &)
+Bool BoCA::CS::MetadataComponent::Submit(const RecordData &)
 {
 	return False;
 }
@@ -64,5 +64,10 @@ Bool BoCA::CS::MetadataComponent::ReadPictures(const String &, Array<Picture> &)
  */
 Void BoCA::CS::MetadataComponent::Cancel()
 {
-	canceled = True;
+	Threads::Access::Set(canceled, True);
+}
+
+Bool BoCA::CS::MetadataComponent::IsCanceled()
+{
+	return Threads::Access::Value(canceled);
 }

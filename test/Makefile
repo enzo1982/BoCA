@@ -2,7 +2,7 @@ BOCA_PATH = ..
 
 include $(dir $(firstword $(MAKEFILE_LIST)))/$(BOCA_PATH)/Makefile-options
 
-TARGETS	= picturedata$(EXECUTABLE) multivalue$(EXECUTABLE) discmetadata$(EXECUTABLE)
+TARGETS	= picturedata$(EXECUTABLE) multivalue$(EXECUTABLE) remotemetadata$(EXECUTABLE)
 PLUGINS	= fakemetadata$(SHARED) minimalmetadata$(SHARED)
 
 LIBS	= -lboca -lsmooth
@@ -24,8 +24,8 @@ picturedata$(EXECUTABLE): picturedata.o
 multivalue$(EXECUTABLE): multivalue.o
 	$(LD) -o $@ multivalue.o $(LDOPTS) $(LDFLAGS)
 
-discmetadata$(EXECUTABLE): discmetadata.o $(PLUGINS)
-	$(LD) -o $@ discmetadata.o $(LDOPTS) $(LDFLAGS)
+remotemetadata$(EXECUTABLE): remotemetadata.o $(PLUGINS)
+	$(LD) -o $@ remotemetadata.o $(LDOPTS) $(LDFLAGS)
 
 %$(SHARED): %.cpp
 	$(CXX) $(CCOPTS) -fPIC -fvisibility=hidden -DBOCA_COMPONENT_BUILD $(CXXFLAGS) -c $< -o $*.pic.o
@@ -37,9 +37,9 @@ ifeq ($(BUILD_WIN32),True)
 CHECKCOMPONENTS = components
 endif
 
-check: $(CHECKCOMPONENTS) multivalue$(EXECUTABLE) discmetadata$(EXECUTABLE)
+check: $(CHECKCOMPONENTS) multivalue$(EXECUTABLE) remotemetadata$(EXECUTABLE)
 	./multivalue$(EXECUTABLE)
-	./discmetadata$(EXECUTABLE)
+	./remotemetadata$(EXECUTABLE)
 
 components:
 	mkdir -p boca

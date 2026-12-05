@@ -10,10 +10,11 @@
   * IMPLIED WARRANTIES, INCLUDING, WITHOUT LIMITATION, THE IMPLIED
   * WARRANTIES OF MERCHANTIBILITY AND FITNESS FOR A PARTICULAR PURPOSE. */
 
-#ifndef H_BOCA_DISCMETADATA
-#define H_BOCA_DISCMETADATA
+#ifndef H_BOCA_REMOTE_METADATA
+#define H_BOCA_REMOTE_METADATA
 
 #include <smooth.h>
+
 #include "../../core/definitions.h"
 #include "info.h"
 
@@ -48,7 +49,7 @@ namespace BoCA
 
 	/* One complete set of disc and track metadata from one provider.
 	 */
-	class BOCA_DLL_EXPORT DiscMetadata
+	class BOCA_DLL_EXPORT RecordData
 	{
 		public:
 			String			 provider;	// Component ID of the provider, e.g. "cddb-metadata".
@@ -60,11 +61,11 @@ namespace BoCA
 
 			Array<String>		 extensions;	// "key=value" provider data that is not a tag.
 
-						 DiscMetadata();
-						 DiscMetadata(const DiscMetadata &);
-						~DiscMetadata();
+						 RecordData();
+						 RecordData(const RecordData &);
+						~RecordData();
 
-			DiscMetadata &operator	 =(const DiscMetadata &);
+			RecordData &operator	 =(const RecordData &);
 	};
 
 	/* One candidate record that a query returns.
@@ -76,7 +77,7 @@ namespace BoCA
 			String			 title;		// Text for the match list.
 			Bool			 fuzzy;		// True if the match is not exact.
 
-						 MetadataMatch() { fuzzy = False; }
+						 MetadataMatch();
 	};
 };
 

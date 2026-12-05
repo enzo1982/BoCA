@@ -14,7 +14,7 @@
 #define H_BOCA_METADATACOMPONENT
 
 #include "component.h"
-#include "../common/metadata/discmetadata.h"
+#include "../common/metadata/remote.h"
 #include "../common/metadata/picture.h"
 
 namespace BoCA
@@ -23,22 +23,24 @@ namespace BoCA
 	{
 		abstract class BOCA_DLL_EXPORT MetadataComponent : public Component
 		{
-			protected:
+			private:
 				Bool		 canceled;
+			protected:
+				Bool		 IsCanceled();
 			public:
 						 MetadataComponent();
 				virtual		~MetadataComponent();
 
 				virtual Int	 GetQueryKeys() const = 0;
 
-				virtual Int	 Query(const DiscMetadata &, Array<MetadataMatch> &) = 0;
-				virtual Bool	 Read(const String &, DiscMetadata &) = 0;
+				virtual Int	 Query(const RecordData &, Array<MetadataMatch> &) = 0;
+				virtual Bool	 Read(const String &, RecordData &) = 0;
 
 				virtual String	 NormalizeRecordID(const String &);
 
 				virtual Int	 GetSubmitData() const;
 				virtual Int	 GetSubmitMethod() const;
-				virtual Bool	 Submit(const DiscMetadata &);
+				virtual Bool	 Submit(const RecordData &);
 
 				virtual Bool	 CanReadPictures() const;
 				virtual Bool	 ReadPictures(const String &, Array<Picture> &);
