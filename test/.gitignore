@@ -1,0 +1,8 @@
+*.o
+*.so
+*.dylib
+*.dll
+*.exe
+picturedata
+remotemetadata
+multivalue
