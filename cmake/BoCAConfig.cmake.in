@@ -1,0 +1,11 @@
+# CMake package for BoCA
+#
+# Usage:
+#
+#   find_package(BoCA 1.0 REQUIRED)
+#   target_link_libraries(myapp PRIVATE BoCA::boca)
+
+include(CMakeFindDependencyMacro)
+find_dependency(smooth 0.9)
+
+include("${CMAKE_CURRENT_LIST_DIR}/BoCATargets.cmake")

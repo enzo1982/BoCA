@@ -1,0 +1,60 @@
+# Scripts for using command line codecs. The others are for Windows programs.
+
+set(scripts
+	boca_decoder_alac.1.0.xml
+	boca_decoder_als.1.0.xml
+	boca_decoder_ffmpeg_ac3.1.0.xml
+	boca_decoder_ffmpeg_alac.1.0.xml
+	boca_decoder_ffmpeg_amr.1.0.xml
+	boca_decoder_ffmpeg_atrac1.1.0.xml
+	boca_decoder_ffmpeg_atrac3.1.0.xml
+	boca_decoder_ffmpeg_avi_audio.1.0.xml
+	boca_decoder_ffmpeg_dsd.1.0.xml
+	boca_decoder_ffmpeg_dss.1.0.xml
+	boca_decoder_ffmpeg_dts.1.0.xml
+	boca_decoder_ffmpeg_flv_audio.1.0.xml
+	boca_decoder_ffmpeg_m4a.1.0.xml
+	boca_decoder_ffmpeg_m4v_audio.1.0.xml
+	boca_decoder_ffmpeg_mac.1.0.xml
+	boca_decoder_ffmpeg_mkv_audio.1.0.xml
+	boca_decoder_ffmpeg_mlp.1.0.xml
+	boca_decoder_ffmpeg_mov_audio.1.0.xml
+	boca_decoder_ffmpeg_mpc.1.0.xml
+	boca_decoder_ffmpeg_mpg_audio.1.0.xml
+	boca_decoder_ffmpeg_purevoice.1.0.xml
+	boca_decoder_ffmpeg_realaudio.1.0.xml
+	boca_decoder_ffmpeg_tak.1.0.xml
+	boca_decoder_ffmpeg_tta.1.0.xml
+	boca_decoder_ffmpeg_vqf.1.0.xml
+	boca_decoder_ffmpeg_wavpack.1.0.xml
+	boca_decoder_ffmpeg_webm_audio.1.0.xml
+	boca_decoder_ffmpeg_wma.1.0.xml
+	boca_decoder_ffmpeg_wmv_audio.1.0.xml
+	boca_decoder_la.1.0.xml
+	boca_decoder_mpc.1.0.xml
+	boca_decoder_optimfrog.1.0.xml
+	boca_decoder_rkau.1.0.xml
+	boca_decoder_shorten.1.0.xml
+	boca_decoder_timidity.1.0.xml
+	boca_decoder_tta.1.0.xml
+	boca_decoder_xmp.1.0.xml
+	boca_encoder_aften.1.0.xml
+	boca_encoder_als.1.0.xml
+	boca_encoder_atrac1enc.1.0.xml
+	boca_encoder_exhale.1.0.xml
+	boca_encoder_ffmpeg_alac.1.0.xml
+	boca_encoder_ffmpeg_wma.1.0.xml
+	boca_encoder_ffdcaenc.1.0.xml
+	boca_encoder_flake.1.0.xml
+	boca_encoder_la.1.0.xml
+	boca_encoder_mpc.1.0.xml
+	boca_encoder_neroaac.1.0.xml
+	boca_encoder_optimfrog.1.0.xml
+	boca_encoder_rkau.1.0.xml
+	boca_encoder_shorten.1.0.xml
+	boca_encoder_tta.1.0.xml
+	boca_encoder_twolame.1.0.xml
+	unix/boca_decoder_wavpack.1.0.xml
+	unix/boca_encoder_wavpack.1.0.xml)
+
+install(FILES ${scripts} DESTINATION ${CMAKE_INSTALL_LIBDIR}/boca)

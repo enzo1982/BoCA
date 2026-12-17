@@ -23,14 +23,23 @@ jobs:
             cc: clang
             cxx: clang++
 
+          - os: windows-latest
+            cc: gcc
+            cxx: g++
+            options: -G Ninja
+
     runs-on: ${{ matrix.os }}
+
+    defaults:
+      run:
+        shell: bash
 
     steps:
       - name: Install smooth dependencies
         if: ${{ runner.os == 'Linux' }}
         run: |
           sudo apt update
-          sudo apt install -y libbz2-dev libcurl4-openssl-dev libdecor-0-dev libfribidi-dev libgtk-3-dev libjpeg-dev libxml2-dev
+          sudo apt install -y libbz2-dev libcurl4-openssl-dev libdecor-0-dev libfribidi-dev libgtk-3-dev libjpeg-dev libwayland-dev libxkbcommon-dev libxml2-dev wayland-protocols
 
       - name: Checkout smooth
         uses: actions/checkout@v6
@@ -43,15 +52,18 @@ jobs:
           CC: ${{ matrix.cc }}
           CXX: ${{ matrix.cxx }}
         run: |
-          cd smooth
-          make -j$(nproc)
-          sudo make install prefix=/usr/local
-          cd ..
+          cmake -S smooth -B smooth-build ${{ matrix.options }} -DSMOOTH_BUILD_TOOLS=OFF -DSMOOTH_BUILD_SAMPLES=OFF
+          cmake --build smooth-build --parallel $(nproc)
+
+      # Windows builds use smooth from its build folder.
+      - name: Install smooth
+        if: ${{ runner.os != 'Windows' }}
+        run: |
+          sudo cmake --build smooth-build --target install
 
       - name: Install dependencies
         if: ${{ runner.os == 'Linux' }}
         run: |
-          sudo apt update
           sudo apt install -y libcdio-dev libcdio-paranoia-dev libexpat1-dev liburiparser-dev libpulse-dev
 
       - name: Install dependencies macOS
@@ -72,18 +84,24 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
         with:
+          path: boca
           # We must fetch at least the immediate parents so that if this is
           # a pull request then we can checkout the head.
           fetch-depth: 2
 
       # If this run was triggered by a pull request event, then checkout
       # the head of the pull request instead of the merge commit.
-      - run: git checkout HEAD^2
+      - run: git -C boca checkout HEAD^2
         if: ${{ github.event_name == 'pull_request' }}
-      
-      - name: Build
+
+      - name: Configure
         env:
           CC: ${{ matrix.cc }}
           CXX: ${{ matrix.cxx }}
         run: |
-          make -j$(nproc)
+          if [ "$RUNNER_OS" = "Windows" ]; then smooth="-Dsmooth_DIR=$(pwd -W)/smooth-build"; fi
+          cmake -S boca -B build ${{ matrix.options }} $smooth
+
+      - name: Build
+        run: |
+          cmake --build build --parallel $(nproc)

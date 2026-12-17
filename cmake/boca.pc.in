@@ -1,0 +1,11 @@
+prefix=@BOCA_PC_PREFIX@
+libdir=@BOCA_PC_LIBDIR@
+includedir=@BOCA_PC_INCLUDEDIR@
+
+Name: BoCA
+Description: The fre:ac Component Architecture
+URL: https://www.freac.org/
+Version: @BOCA_RELEASE@
+Requires: smooth
+Libs: -L${libdir} -lboca-@BOCA_VERSION@
+Cflags: -I${includedir}
