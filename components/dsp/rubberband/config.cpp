@@ -84,6 +84,20 @@ BoCA::ConfigureRubberBand::ConfigureRubberBand()
 	text_tempo_value->SetX(maxTextSize + 10);
 	text_semitones_value->SetX(maxTextSize + 10);
 
+	/* Widen the dialog if the frequency ratio controls do not fit.
+	 */
+	text_ratio_value->SetText(i18n->TranslateString("invalid"));
+
+	Int	 ratioValueWidth = text_ratio_value->GetUnscaledTextWidth();
+
+	text_ratio_value->SetText(I18n::LocalizeNumberString("00.0000"));
+
+	ratioValueWidth = Math::Max(ratioValueWidth, text_ratio_value->GetUnscaledTextWidth());
+
+	Int	 width = Math::Max(400, text_ratio_value->GetX() + ratioValueWidth + 10);
+
+	group_basic->SetWidth(width);
+
 	slider_tempo->SetWidth(group_basic->GetWidth() - slider_tempo->GetX() - maxTextSize - 18);
 	slider_semitones->SetWidth(group_basic->GetWidth() - slider_semitones->GetX() - maxTextSize - 18);
 
@@ -116,7 +130,7 @@ BoCA::ConfigureRubberBand::ConfigureRubberBand()
 
 	/* Tuning options.
 	 */
-	group_tuning		= new GroupBox(i18n->TranslateString("Advanced options"), Point(7, 114), Size(400, 228));
+	group_tuning		= new GroupBox(i18n->TranslateString("Advanced options"), Point(7, 114), Size(width, 228));
 
 	text_detector		= new Text(i18n->AddColon(i18n->TranslateString("Transient detection")), Point(10, 15));
 	combo_detector		= new ComboBox(Point(10, 12), Size(300, 0));
@@ -170,6 +184,22 @@ BoCA::ConfigureRubberBand::ConfigureRubberBand()
 					  Math::Max(text_window->GetUnscaledTextWidth(), text_phase->GetUnscaledTextWidth())),
 				Math::Max(Math::Max(text_formant->GetUnscaledTextWidth(), text_pitchmode->GetUnscaledTextWidth()), text_channels->GetUnscaledTextWidth()));
 
+	/* Widen the dialog if the smoothing check box does not fit.
+	 */
+	Int	 tuningWidth = Math::Max(width, maxTextSize + check_smoothing->GetUnscaledTextWidth() + 47);
+
+	if (tuningWidth > width)
+	{
+		group_basic->SetWidth(tuningWidth);
+
+		slider_tempo->SetWidth(slider_tempo->GetWidth() + tuningWidth - width);
+		slider_semitones->SetWidth(slider_semitones->GetWidth() + tuningWidth - width);
+
+		group_tuning->SetWidth(tuningWidth);
+
+		width = tuningWidth;
+	}
+
 	combo_detector->SetX(maxTextSize + 16);
 	combo_transients->SetX(maxTextSize + 16);
 	combo_window->SetX(maxTextSize + 16);
@@ -214,7 +244,7 @@ BoCA::ConfigureRubberBand::ConfigureRubberBand()
 
 	Add(group_tuning);
 
-	SetSize(Size(414, 349));
+	SetSize(Size(width + 14, 349));
 }
 
 BoCA::ConfigureRubberBand::~ConfigureRubberBand()

@@ -67,24 +67,27 @@ BoCA::ConfigureOpus::ConfigureOpus()
 	group_basic->Add(combo_bandwidth);
 
 	group_extension		= new GroupBox(i18n->TranslateString("File extension"), Point(243, 11), Size(108, 66));
+	group_extension->SetWidth(Math::Max(108, group_extension->GetUnscaledTextWidth() + 24));
 
-	option_extension_opus	= new OptionBox(".opus", Point(10, 13), Size(88, 0), &fileExtension, 0);
-	option_extension_oga	= new OptionBox(".oga", Point(10, 38), Size(88, 0), &fileExtension, 1);
+	Int	 width = Math::Max(344, group_extension->GetWidth() + 236);
+
+	option_extension_opus	= new OptionBox(".opus", Point(10, 13), Size(group_extension->GetWidth() - 20, 0), &fileExtension, 0);
+	option_extension_oga	= new OptionBox(".oga", Point(10, 38), Size(group_extension->GetWidth() - 20, 0), &fileExtension, 1);
 
 	group_extension->Add(option_extension_opus);
 	group_extension->Add(option_extension_oga);
 
-	group_vbr		= new GroupBox(i18n->TranslateString("Variable bitrate"), Point(7, 89), Size(344, 63));
+	group_vbr		= new GroupBox(i18n->TranslateString("Variable bitrate"), Point(7, 89), Size(width, 63));
 
-	check_vbr		= new CheckBox(i18n->TranslateString("Enable variable bitrate encoding"), Point(10, 13), Size(324, 0), &enableVBR);
+	check_vbr		= new CheckBox(i18n->TranslateString("Enable variable bitrate encoding"), Point(10, 13), Size(width - 20, 0), &enableVBR);
 	check_vbr->onAction.Connect(&ConfigureOpus::SetVBR, this);
 
-	check_cvbr		= new CheckBox(i18n->TranslateString("Constrain bitrate to target value"), Point(27, 36), Size(307, 0), &enableCVBR);
+	check_cvbr		= new CheckBox(i18n->TranslateString("Constrain bitrate to target value"), Point(27, 36), Size(width - 37, 0), &enableCVBR);
 
 	group_vbr->Add(check_vbr);
 	group_vbr->Add(check_cvbr);
 
-	group_quality		= new GroupBox(i18n->TranslateString("Quality"), Point(7, 164), Size(344, 90));
+	group_quality		= new GroupBox(i18n->TranslateString("Quality"), Point(7, 164), Size(width, 90));
 
 	text_bitrate		= new Text(i18n->AddColon(i18n->TranslateString("Bitrate")), Point(10, 13));
 
@@ -97,9 +100,9 @@ BoCA::ConfigureOpus::ConfigureOpus()
 	edit_bitrate->onInput.Connect(&ConfigureOpus::SetBitrateByEditBox, this);
 
 	text_bitrate_kbps	= new Text(i18n->TranslateString("%1 kbps", "Technical").Replace("%1", NIL).Trim(), Point(310, 13));
-	text_bitrate_kbps->SetX(335 - text_bitrate_kbps->GetUnscaledTextWidth());
+	text_bitrate_kbps->SetX(width - 9 - text_bitrate_kbps->GetUnscaledTextWidth());
 
-	edit_bitrate->SetX(329 - text_bitrate_kbps->GetUnscaledTextWidth() - edit_bitrate->GetWidth());
+	edit_bitrate->SetX(width - 15 - text_bitrate_kbps->GetUnscaledTextWidth() - edit_bitrate->GetWidth());
 
 	text_complexity		= new Text(i18n->AddColon(i18n->TranslateString("Complexity")), Point(10, 40));
 
@@ -113,7 +116,7 @@ BoCA::ConfigureOpus::ConfigureOpus()
 	slider_bitrate->SetMetrics(Point(17 + maxTextSize, slider_bitrate->GetY()), Size(edit_bitrate->GetX() - 25 - maxTextSize, slider_bitrate->GetHeight()));
 	slider_complexity->SetMetrics(Point(17 + maxTextSize, slider_complexity->GetY()), Size(edit_bitrate->GetX()- 25 - maxTextSize, slider_complexity->GetHeight()));
 
-	check_disable_pi	= new CheckBox(i18n->TranslateString("Disable intensity stereo phase inversion"), Point(10, 63), Size(324, 0), &disablePI);
+	check_disable_pi	= new CheckBox(i18n->TranslateString("Disable intensity stereo phase inversion"), Point(10, 63), Size(width - 20, 0), &disablePI);
 
 	group_quality->Add(text_bitrate);
 	group_quality->Add(slider_bitrate);
@@ -124,7 +127,7 @@ BoCA::ConfigureOpus::ConfigureOpus()
 	group_quality->Add(text_complexity_value);
 	group_quality->Add(check_disable_pi);
 
-	group_stream		= new GroupBox(i18n->TranslateString("Stream"), Point(7, 266), Size(344, 40));
+	group_stream		= new GroupBox(i18n->TranslateString("Stream"), Point(7, 266), Size(width, 40));
 
 	text_framesize		= new Text(i18n->AddColon(i18n->TranslateString("Frame length")), Point(10, 13));
 
@@ -137,9 +140,9 @@ BoCA::ConfigureOpus::ConfigureOpus()
 	group_stream->Add(slider_framesize);
 	group_stream->Add(text_framesize_value);
 
-	group_options		= new GroupBox(i18n->TranslateString("Options"), Point(7, 318), Size(344, 66));
+	group_options		= new GroupBox(i18n->TranslateString("Options"), Point(7, 318), Size(width, 66));
 
-	check_dtx		= new CheckBox(i18n->TranslateString("Enable discontinuous transmission"), Point(10, 13), Size(324, 0), &enableDTX);
+	check_dtx		= new CheckBox(i18n->TranslateString("Enable discontinuous transmission"), Point(10, 13), Size(width - 20, 0), &enableDTX);
 
 	text_packet_loss	= new Text(i18n->AddColon(i18n->TranslateString("Expected packet loss")), Point(10, 40));
 
@@ -170,7 +173,7 @@ BoCA::ConfigureOpus::ConfigureOpus()
 	Add(group_stream);
 	Add(group_options);
 
-	SetSize(Size(358, 391));
+	SetSize(Size(width + 14, 391));
 }
 
 BoCA::ConfigureOpus::~ConfigureOpus()

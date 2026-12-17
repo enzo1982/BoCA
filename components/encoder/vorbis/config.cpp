@@ -58,6 +58,10 @@ BoCA::ConfigureVorbis::ConfigureVorbis()
 	 */
 	group_extension		= new GroupBox(i18n->TranslateString("File extension"), Point(group_mode->GetWidth() + 15, 11), Size(336 - group_mode->GetWidth(), 65));
 
+	Int	 width = Math::Max(344, group_mode->GetWidth() + group_extension->GetUnscaledTextWidth() + 32);
+
+	group_extension->SetWidth(width - 8 - group_mode->GetWidth());
+
 	option_extension_ogg	= new OptionBox(".ogg", Point(10, 13), Size(group_extension->GetWidth() - 20, 0), &fileExtension, 0);
 	option_extension_oga	= new OptionBox(".oga", Point(10, 38), Size(group_extension->GetWidth() - 20, 0), &fileExtension, 1);
 
@@ -66,16 +70,16 @@ BoCA::ConfigureVorbis::ConfigureVorbis()
 
 	/* Quality group.
 	 */
-	group_quality		= new GroupBox(i18n->TranslateString("Quality"), Point(7, 88), Size(344, 42));
+	group_quality		= new GroupBox(i18n->TranslateString("Quality"), Point(7, 88), Size(width, 42));
 
 	text_quality		= new Text(i18n->AddColon(i18n->TranslateString("Quality")), Point(10, 16));
 
-	slider_quality		= new Slider(Point(text_quality->GetUnscaledTextWidth() + 18, 14), Size(289 - text_quality->GetUnscaledTextWidth(), 0), OR_HORZ, &quality, -20, 100);
+	slider_quality		= new Slider(Point(text_quality->GetUnscaledTextWidth() + 18, 14), Size(width - 55 - text_quality->GetUnscaledTextWidth(), 0), OR_HORZ, &quality, -20, 100);
 	slider_quality->onValueChange.Connect(&ConfigureVorbis::SetQuality, this);
 
 	if (ex_vorbis_version_string == NIL || !String(ex_vorbis_version_string()).Contains("aoTuV")) slider_quality->SetRange(-10, 100);
 
-	text_quality_value	= new Text(NIL, Point(313, 16));
+	text_quality_value	= new Text(NIL, Point(width - 31, 16));
 
 	group_quality->Add(text_quality);
 	group_quality->Add(slider_quality);
@@ -83,7 +87,7 @@ BoCA::ConfigureVorbis::ConfigureVorbis()
 
 	/* Bitrate group.
 	 */
-	group_bitrate		= new GroupBox(i18n->TranslateString("Bitrate"), Point(7, 88), Size(344, 96));
+	group_bitrate		= new GroupBox(i18n->TranslateString("Bitrate"), Point(7, 88), Size(width, 96));
 
 	check_abrmin		= new CheckBox(i18n->AddColon(i18n->TranslateString("Minimum bitrate")), Point(10, 14), Size(), &setABRMin);
 	check_abrmin->onAction.Connect(&ConfigureVorbis::ToggleABRMin, this);
@@ -138,9 +142,9 @@ BoCA::ConfigureVorbis::ConfigureVorbis()
 	slider_abrnom->SetX(maxTextSize + 38);
 	slider_abrmax->SetX(maxTextSize + 38);
 
-	slider_abrmin->SetWidth(266 - maxTextSize - text_abrmin_kbps->GetX());
-	slider_abrnom->SetWidth(266 - maxTextSize - text_abrnom_kbps->GetX());
-	slider_abrmax->SetWidth(266 - maxTextSize - text_abrmax_kbps->GetX());
+	slider_abrmin->SetWidth(width - 78 - maxTextSize - text_abrmin_kbps->GetX());
+	slider_abrnom->SetWidth(width - 78 - maxTextSize - text_abrnom_kbps->GetX());
+	slider_abrmax->SetWidth(width - 78 - maxTextSize - text_abrmax_kbps->GetX());
 
 	group_bitrate->Add(check_abrmin);
 	group_bitrate->Add(slider_abrmin);
@@ -180,7 +184,7 @@ BoCA::ConfigureVorbis::ConfigureVorbis()
 			break;
 	}
 
-	SetSize(Size(358, 191));
+	SetSize(Size(width + 14, 191));
 }
 
 BoCA::ConfigureVorbis::~ConfigureVorbis()

@@ -28,11 +28,17 @@ BoCA::ConfigureOpus::ConfigureOpus(Bool iOsceSupported, Bool iBweSupported)
 
 	i18n->SetContext("Decoders::Opus");
 
-	group_format	= new GroupBox(i18n->TranslateString("Format"), Point(7, 11), Size(286, 40));
+	/* Calculate width to fit translated texts.
+	 */
+	Int	 width = 286;
+
+	if (osceSupported) width = Math::Max(width, Font().GetUnscaledTextSizeX(i18n->TranslateString("Enable Speech Bandwidth Extension")) + 41);
+
+	group_format	= new GroupBox(i18n->TranslateString("Format"), Point(7, 11), Size(width, 40));
 
 	text_format	= new Text(i18n->AddColon(i18n->TranslateString("Sample format")), Point(10, 14));
 
-	combo_format	= new ComboBox(Point(text_format->GetX() + text_format->GetUnscaledTextWidth() + 7, 11), Size(259 - text_format->GetUnscaledTextWidth(), 0));
+	combo_format	= new ComboBox(Point(text_format->GetX() + text_format->GetUnscaledTextWidth() + 7, 11), Size(width - 27 - text_format->GetUnscaledTextWidth(), 0));
 	combo_format->AddEntry(i18n->TranslateString("%1 bit integer").Replace("%1", I18n::LocalizeNumber(16)));
 	combo_format->AddEntry(i18n->TranslateString("%1 bit float").Replace("%1", I18n::LocalizeNumber(32)));
 	combo_format->SelectNthEntry(config->GetIntValue(ConfigID, "DecodeFloat", False));
@@ -44,16 +50,16 @@ BoCA::ConfigureOpus::ConfigureOpus(Bool iOsceSupported, Bool iBweSupported)
 
 	if (osceSupported)
 	{
-		group_quality		= new GroupBox(i18n->TranslateString("Quality"), Point(7, 62), Size(286, 64));
+		group_quality		= new GroupBox(i18n->TranslateString("Quality"), Point(7, 62), Size(width, 64));
 
 		text_complexity		= new Text(i18n->AddColon(i18n->TranslateString("Complexity")), Point(10, 14));
 
-		slider_complexity	= new Slider(Point(17 + text_complexity->GetUnscaledTextWidth(), 12), Size(240 - text_complexity->GetUnscaledTextWidth(), 0), OR_HORZ, &complexity, 0, 10);
+		slider_complexity	= new Slider(Point(17 + text_complexity->GetUnscaledTextWidth(), 12), Size(width - 46 - text_complexity->GetUnscaledTextWidth(), 0), OR_HORZ, &complexity, 0, 10);
 		slider_complexity->onValueChange.Connect(&ConfigureOpus::SetComplexity, this);
 
-		text_complexity_value	= new Text(NIL, Point(264, 14));
+		text_complexity_value	= new Text(NIL, Point(width - 22, 14));
 
-		check_enable_bwe	= new CheckBox(i18n->TranslateString("Enable Speech Bandwidth Extension"), Point(10, text_complexity->GetY() + 23), Size(266, 0), &enableBwe);
+		check_enable_bwe	= new CheckBox(i18n->TranslateString("Enable Speech Bandwidth Extension"), Point(10, text_complexity->GetY() + 23), Size(width - 20, 0), &enableBwe);
 
 		group_quality->Add(text_complexity);
 		group_quality->Add(slider_complexity);
@@ -65,7 +71,7 @@ BoCA::ConfigureOpus::ConfigureOpus(Bool iOsceSupported, Bool iBweSupported)
 		Add(group_quality);
 	}
 
-	SetSize(Size(300, 58 + (osceSupported ? 75 : 0)));
+	SetSize(Size(width + 14, 58 + (osceSupported ? 75 : 0)));
 }
 
 BoCA::ConfigureOpus::~ConfigureOpus()

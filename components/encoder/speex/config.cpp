@@ -180,6 +180,51 @@ BoCA::ConfigureSpeex::ConfigureSpeex()
 	group_complexity->Add(slider_complexity);
 	group_complexity->Add(text_complexity_value);
 
+	/* Adjust group sizes to fit the translated texts.
+	 */
+	Int	 vbrModeWidth	 = Math::Max(128, Math::Max(Math::Max(option_cbr->GetUnscaledTextWidth(), option_vbr->GetUnscaledTextWidth()), option_abr->GetUnscaledTextWidth()) + 41);
+	Int	 optionsWidth	 = Math::Max(197, Math::Max(check_vad->GetUnscaledTextWidth(), check_dtx->GetUnscaledTextWidth()) + 41);
+
+	/* Make sure sliders keep a usable minimum width.
+	 */
+	Int	 minSliderWidth	 = Math::Min(Math::Min(Math::Min(slider_cbr_quality->GetWidth(), slider_cbr_bitrate->GetWidth()), Math::Min(slider_vbr_quality->GetWidth(), slider_vbr_bitrate->GetWidth())), slider_abr_bitrate->GetWidth());
+	Int	 qualityNeeded	 = Math::Max(270, 270 + 120 - minSliderWidth);
+	Int	 complexityNeeded = Math::Max(201, 201 + 80 - slider_complexity->GetWidth());
+
+	Int	 width		 = Math::Max(406, Math::Max(vbrModeWidth + qualityNeeded + 8, optionsWidth + complexityNeeded + 8));
+
+	Int	 qualityWidth	 = width - vbrModeWidth - 8;
+	Int	 complexityWidth = width - optionsWidth - 8;
+
+	group_profile->SetWidth(width);
+	combo_profile->SetWidth(width - 28 - text_profile->GetUnscaledTextWidth());
+
+	group_vbr_mode->SetWidth(vbrModeWidth);
+
+	option_cbr->SetWidth(vbrModeWidth - 20);
+	option_vbr->SetWidth(vbrModeWidth - 20);
+	option_abr->SetWidth(vbrModeWidth - 20);
+
+	group_cbr_quality->SetMetrics(Point(vbrModeWidth + 15, group_cbr_quality->GetY()), Size(qualityWidth, group_cbr_quality->GetHeight()));
+	group_vbr_quality->SetMetrics(Point(vbrModeWidth + 15, group_vbr_quality->GetY()), Size(qualityWidth, group_vbr_quality->GetHeight()));
+	group_abr_bitrate->SetMetrics(Point(vbrModeWidth + 15, group_abr_bitrate->GetY()), Size(qualityWidth, group_abr_bitrate->GetHeight()));
+
+	slider_cbr_quality->SetWidth(slider_cbr_quality->GetWidth() + qualityWidth - 270);
+	slider_cbr_bitrate->SetWidth(slider_cbr_bitrate->GetWidth() + qualityWidth - 270);
+	slider_vbr_quality->SetWidth(slider_vbr_quality->GetWidth() + qualityWidth - 270);
+	slider_vbr_bitrate->SetWidth(slider_vbr_bitrate->GetWidth() + qualityWidth - 270);
+	slider_abr_bitrate->SetWidth(slider_abr_bitrate->GetWidth() + qualityWidth - 270);
+
+	group_options->SetWidth(optionsWidth);
+
+	check_vad->SetWidth(optionsWidth - 20);
+	check_dtx->SetWidth(optionsWidth - 20);
+
+	group_complexity->SetMetrics(Point(optionsWidth + 15, group_complexity->GetY()), Size(complexityWidth, group_complexity->GetHeight()));
+
+	slider_complexity->SetWidth(slider_complexity->GetWidth() + complexityWidth - 201);
+	text_complexity_value->SetX(text_complexity_value->GetX() + complexityWidth - 201);
+
 	SetVBRMode();
 	SetVBRQuality();
 
@@ -202,7 +247,7 @@ BoCA::ConfigureSpeex::ConfigureSpeex()
 	Add(group_options);
 	Add(group_complexity);
 
-	SetSize(Size(420, 242));
+	SetSize(Size(width + 14, 242));
 }
 
 BoCA::ConfigureSpeex::~ConfigureSpeex()

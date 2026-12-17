@@ -1,5 +1,5 @@
  /* BoCA - BonkEnc Component Architecture
-  * Copyright (C) 2007-2022 Robert Kausch <robert.kausch@freac.org>
+  * Copyright (C) 2007-2026 Robert Kausch <robert.kausch@freac.org>
   *
   * This program is free software; you can redistribute it and/or
   * modify it under the terms of the GNU General Public License as
@@ -32,7 +32,12 @@ BoCA::ConfigureSurround::ConfigureSurround()
 
 	text_channels	= new Text(i18n->AddColon(i18n->TranslateString("Channel configuration")), Point(10, 16));
 
-	combo_channels	= new ComboBox(Point(17 + text_channels->GetUnscaledTextWidth(), 13), Size(223 - text_channels->GetUnscaledTextWidth(), 0));
+	Int	 innerWidth = Math::Max(230, Math::Max(check_lfe->GetUnscaledTextWidth() + 21, text_channels->GetUnscaledTextWidth() + 57));
+
+	check_lfe->SetWidth(innerWidth);
+	group_output->SetWidth(innerWidth + 20);
+
+	combo_channels	= new ComboBox(Point(17 + text_channels->GetUnscaledTextWidth(), 13), Size(innerWidth - 7 - text_channels->GetUnscaledTextWidth(), 0));
 	combo_channels->AddEntry("2.1");
 	combo_channels->AddEntry("3.1");
 	combo_channels->AddEntry("4.1");
@@ -47,7 +52,7 @@ BoCA::ConfigureSurround::ConfigureSurround()
 
 	Add(group_output);
 
-	SetSize(Size(264, 85));
+	SetSize(Size(innerWidth + 34, 85));
 }
 
 BoCA::ConfigureSurround::~ConfigureSurround()

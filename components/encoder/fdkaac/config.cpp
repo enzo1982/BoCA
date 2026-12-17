@@ -123,7 +123,12 @@ BoCA::ConfigureFDKAAC::ConfigureFDKAAC()
 
 	option_bitrate		= new OptionBox(i18n->AddColon(i18n->TranslateString("Bitrate per channel")), Point(10, 13), Size(150, 0), &mode, 0);
 	option_bitrate->onAction.Connect(&ConfigureFDKAAC::SetMode, this);
-	option_bitrate->SetWidth(option_bitrate->GetUnscaledTextWidth() + 19);
+
+	option_quality		= new OptionBox(i18n->AddColon(i18n->TranslateString("Set quality")), Point(10, 38), Size(150, 0), &mode, 1);
+	option_quality->onAction.Connect(&ConfigureFDKAAC::SetMode, this);
+
+	option_bitrate->SetWidth(Math::Max(option_bitrate->GetUnscaledTextWidth(), option_quality->GetUnscaledTextWidth()) + 19);
+	option_quality->SetWidth(option_bitrate->GetWidth());
 
 	text_bitrate_kbps	= new Text(i18n->TranslateString("%1 kbps", "Technical").Replace("%1", NIL).Trim(), Point(35, 15));
 	text_bitrate_kbps->SetX(text_bitrate_kbps->GetUnscaledTextWidth() + 10);
@@ -134,12 +139,21 @@ BoCA::ConfigureFDKAAC::ConfigureFDKAAC()
 	edit_bitrate->SetOrientation(OR_UPPERRIGHT);
 	edit_bitrate->onInput.Connect(&ConfigureFDKAAC::SetBitrateByEditBox, this);
 
+	/* Widen the codec page if the sliders would become too narrow.
+	 */
+	Font	 font;
+	Int	 bandwidthTextWidth  = font.GetUnscaledTextSizeX(i18n->AddColon(i18n->TranslateString("Maximum AAC frequency bandwidth to use (Hz)")));
+	Int	 bandwidthValueWidth = Math::Max(font.GetUnscaledTextSizeX(i18n->TranslateString("%1 Hz", "Technical").Replace("%1", I18n::LocalizeNumber(20000))), font.GetUnscaledTextSizeX(i18n->TranslateString("auto")));
+
+	Int	 qualityWidth = Math::Max(Math::Max(group_bitrate->GetWidth(), option_bitrate->GetWidth() + edit_bitrate->GetX() + 126), bandwidthTextWidth + bandwidthValueWidth + 134);
+
+	group_codec->SetWidth(qualityWidth);
+	combo_codec->SetWidth(group_codec->GetWidth() - text_codec->GetUnscaledTextSize().cx - 27);
+
+	group_bitrate->SetWidth(qualityWidth);
+
 	slider_bitrate		= new Slider(Point(option_bitrate->GetWidth() + 18, 13), Size(group_bitrate->GetWidth() - edit_bitrate->GetX() - 26 - option_bitrate->GetWidth(), 0), OR_HORZ, &bitrate, 8, 256);
 	slider_bitrate->onValueChange.Connect(&ConfigureFDKAAC::SetBitrate, this);
-
-	option_quality		= new OptionBox(i18n->AddColon(i18n->TranslateString("Set quality")), Point(10, 38), Size(150, 0), &mode, 1);
-	option_quality->onAction.Connect(&ConfigureFDKAAC::SetMode, this);
-	option_quality->SetWidth(option_bitrate->GetWidth());
 
 	slider_quality		= new Slider(Point(option_quality->GetWidth() + 18, 38), Size(slider_bitrate->GetWidth(), 0), OR_HORZ, &quality, 1, 5);
 	slider_quality->onValueChange.Connect(&ConfigureFDKAAC::SetQuality, this);
@@ -166,7 +180,7 @@ BoCA::ConfigureFDKAAC::ConfigureFDKAAC()
 	group_bitrate->Add(text_quality_better);
 	group_bitrate->Add(check_afterburner);
 
-	group_bandwidth		= new GroupBox(i18n->TranslateString("Maximum bandwidth"), Point(7, group_bitrate->GetHeight() + 78), Size(group_id3v2->GetWidth(), 40));
+	group_bandwidth		= new GroupBox(i18n->TranslateString("Maximum bandwidth"), Point(7, group_bitrate->GetHeight() + 78), Size(group_bitrate->GetWidth(), 40));
 
 	text_bandwidth		= new Text(i18n->AddColon(i18n->TranslateString("Maximum AAC frequency bandwidth to use (Hz)")), Point(9, 15));
 
@@ -189,7 +203,7 @@ BoCA::ConfigureFDKAAC::ConfigureFDKAAC()
 	SetQuality();
 	SetBandwidth();
 
-	tabwidget->SetSize(Size(group_id3v2->GetWidth() + 18, Math::Max(251, group_id3v2->GetHeight() + 118)));
+	tabwidget->SetSize(Size(group_bitrate->GetWidth() + 18, Math::Max(251, group_id3v2->GetHeight() + 118)));
 
 	Add(tabwidget);
 

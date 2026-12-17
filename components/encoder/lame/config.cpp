@@ -147,6 +147,14 @@ BoCA::ConfigureLAME::ConfigureLAME()
 	vbr_option_cbr			= new OptionBox(String("CBR (").Append(i18n->TranslateString("no VBR")).Append(")"), Point(10, 61), Size(107, 0), &vbrmode, vbr_off);
 	vbr_option_cbr->onAction.Connect(&ConfigureLAME::SetVBRMode, this);
 
+	Int	 vbrModeTextWidth = Math::Max(Math::Max(vbr_option_vbrmtrh->GetUnscaledTextWidth(), vbr_option_abr->GetUnscaledTextWidth()), vbr_option_cbr->GetUnscaledTextWidth());
+
+	vbr_vbrmode->SetWidth(Math::Max(127, vbrModeTextWidth + 41));
+
+	vbr_option_vbrmtrh->SetWidth(vbr_vbrmode->GetWidth() - 20);
+	vbr_option_abr->SetWidth(vbr_vbrmode->GetWidth() - 20);
+	vbr_option_cbr->SetWidth(vbr_vbrmode->GetWidth() - 20);
+
 	vbr_vbrmode->Add(vbr_option_cbr);
 	vbr_vbrmode->Add(vbr_option_abr);
 	vbr_vbrmode->Add(vbr_option_vbrmtrh);
@@ -277,7 +285,7 @@ BoCA::ConfigureLAME::ConfigureLAME()
 
 	expert_check_ath		= new CheckBox(i18n->AddColon(i18n->TranslateString("Enable ATH")), Point(10, 11), Size(93, 0), &enable_ath);
 	expert_check_ath->onAction.Connect(&ConfigureLAME::SetEnableATH, this);
-	expert_check_ath->SetWidth(expert_check_ath->GetUnscaledTextWidth() + 19);
+	expert_check_ath->SetWidth(expert_check_ath->GetUnscaledTextWidth() + 21);
 
 	expert_combo_athtype		= new ComboBox(Point(38 + expert_check_ath->GetUnscaledTextWidth(), 10), Size(367 - expert_check_ath->GetUnscaledTextWidth(), 0));
 	expert_combo_athtype->AddEntry(i18n->TranslateString("Use default setting"));
@@ -298,7 +306,7 @@ BoCA::ConfigureLAME::ConfigureLAME()
 
 	expert_check_tns		= new CheckBox(i18n->AddColon(i18n->TranslateString("Use Temporal Masking Effect")), Point(10, 11), Size(394, 0), &enable_tns);
 	expert_check_tns->onAction.Connect(&ConfigureLAME::SetEnableTNS, this);
-	expert_check_tns->SetWidth(expert_check_tns->GetUnscaledTextWidth() + 19);
+	expert_check_tns->SetWidth(expert_check_tns->GetUnscaledTextWidth() + 21);
 
 	expert_combo_tnsmode		= new ComboBox(Point(38 + expert_check_tns->GetUnscaledTextWidth(), 10), Size(367 - expert_check_tns->GetUnscaledTextWidth(), 0));
 	expert_combo_tnsmode->AddEntry(i18n->TranslateString("automatic"));
@@ -356,7 +364,25 @@ BoCA::ConfigureLAME::ConfigureLAME()
 	filtering_lowpass->Add(filtering_set_lowpass_width);
 	filtering_lowpass->Add(filtering_edit_lowpass_width);
 
-	filtering_misc			= new GroupBox(i18n->TranslateString("Misc settings"), Point(261, 11), Size(161, 39));
+	Int	 filterTextWidth  = Math::Max(Math::Max(filtering_set_highpass->GetUnscaledTextWidth(), filtering_set_highpass_width->GetUnscaledTextWidth()),
+					      Math::Max(filtering_set_lowpass->GetUnscaledTextWidth(), filtering_set_lowpass_width->GetUnscaledTextWidth()));
+	Int	 filterCheckWidth = Math::Max(180, filterTextWidth + 21);
+	Int	 filterTitleWidth = Math::Max(filtering_highpass->GetUnscaledTextWidth(), filtering_lowpass->GetUnscaledTextWidth()) + 24;
+
+	filtering_set_highpass->SetWidth(filterCheckWidth);
+	filtering_set_highpass_width->SetWidth(filterCheckWidth);
+	filtering_set_lowpass->SetWidth(filterCheckWidth);
+	filtering_set_lowpass_width->SetWidth(filterCheckWidth);
+
+	filtering_edit_highpass->SetX(filterCheckWidth + 19);
+	filtering_edit_highpass_width->SetX(filterCheckWidth + 19);
+	filtering_edit_lowpass->SetX(filterCheckWidth + 19);
+	filtering_edit_lowpass_width->SetX(filterCheckWidth + 19);
+
+	filtering_highpass->SetWidth(Math::Max(filterCheckWidth + 66, filterTitleWidth));
+	filtering_lowpass->SetWidth(filtering_highpass->GetWidth());
+
+	filtering_misc			= new GroupBox(i18n->TranslateString("Misc settings"), Point(filtering_highpass->GetWidth() + 15, 11), Size(161, 39));
 
 	filtering_check_disable_all	= new CheckBox(i18n->TranslateString("Disable all filtering"), Point(10, 11), Size(140, 0), &disable_filtering);
 	filtering_check_disable_all->onAction.Connect(&ConfigureLAME::SetDisableFiltering, this);
@@ -370,7 +396,13 @@ BoCA::ConfigureLAME::ConfigureLAME()
 
 	/* Adjust element widths.
 	 */
-	reg_register->SetWidth(Math::Max(Math::Max(433, misc_bitrate->GetWidth() + 18), filtering_highpass->GetWidth() + filtering_misc->GetWidth() + 26));
+	reg_register->SetWidth(Math::Max(Math::Max(Math::Max(433, misc_bitrate->GetWidth() + 18), filtering_highpass->GetWidth() + filtering_misc->GetWidth() + 26),
+					 Math::Max(vbr_vbrmode->GetWidth() + 306, misc_bits->GetWidth() + misc_check_forcejs->GetX() + misc_check_forcejs->GetUnscaledTextWidth() + 57)));
+
+	basic_bitrate->SetX(vbr_vbrmode->GetWidth() + 15);
+	basic_quality->SetX(vbr_vbrmode->GetWidth() + 15);
+	vbr_quality->SetX(vbr_vbrmode->GetWidth() + 15);
+	vbr_abrbitrate->SetX(vbr_vbrmode->GetWidth() + 15);
 
 	basic_preset->SetWidth(reg_register->GetWidth() - 18);
 	basic_combo_preset->SetWidth(basic_preset->GetWidth() - basic_combo_preset->GetX() - 10);

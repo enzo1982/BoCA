@@ -65,13 +65,18 @@ BoCA::ConfigureFAAC::ConfigureFAAC()
 	text_note		= new Text(i18n->AddColon(i18n->TranslateString("Note")), Point(10, 38));
 	text_id3v2		= new Text(i18n->TranslateString("Some players may have problems playing AAC\nfiles with ID3 tags attached. Please use this option only\nif you are sure that your player can handle these tags."), Point(text_note->GetUnscaledTextWidth() + 12, 38));
 
-	group_id3v2->SetSize(Size(Math::Max(368, text_note->GetUnscaledTextWidth() + text_id3v2->GetUnscaledTextWidth() + 22), Math::Max(text_note->GetUnscaledTextHeight(), text_id3v2->GetUnscaledTextHeight()) + 48));
+	group_version		= new GroupBox(i18n->TranslateString("MPEG version"), Point(135, 11), Size(116, 65));
+	group_extension		= new GroupBox(i18n->TranslateString("File extension"), Point(259, 11), Size(116, 65));
+
+	Int	 maxFormatTitleWidth = Math::Max(group_version->GetUnscaledTextWidth(), group_extension->GetUnscaledTextWidth()) + 24;
+
+	group_id3v2->SetSize(Size(Math::Max(Math::Max(368, (maxFormatTitleWidth + 68) * 2), text_note->GetUnscaledTextWidth() + text_id3v2->GetUnscaledTextWidth() + 22), Math::Max(text_note->GetUnscaledTextHeight(), text_id3v2->GetUnscaledTextHeight()) + 48));
 
 	group_id3v2->Add(check_id3v2);
 	group_id3v2->Add(text_note);
 	group_id3v2->Add(text_id3v2);
 
-	group_version		= new GroupBox(i18n->TranslateString("MPEG version"), Point(135, 11), Size(group_id3v2->GetWidth() / 2 - 68, 65));
+	group_version->SetWidth(group_id3v2->GetWidth() / 2 - 68);
 
 	option_version_mpeg2	= new OptionBox("MPEG 2", Point(10, 13), Size(group_version->GetWidth() - 21, 0), &mpegVersion, 1);
 	option_version_mpeg4	= new OptionBox("MPEG 4", Point(10, 38), Size(group_version->GetWidth() - 21, 0), &mpegVersion, 0);
@@ -79,7 +84,7 @@ BoCA::ConfigureFAAC::ConfigureFAAC()
 	group_version->Add(option_version_mpeg2);
 	group_version->Add(option_version_mpeg4);
 
-	group_extension		= new GroupBox(i18n->TranslateString("File extension"), Point(group_version->GetWidth() + 143 + (group_id3v2->GetWidth() % 2), 11), Size(group_id3v2->GetWidth() / 2 - 68, 65));
+	group_extension->SetMetrics(Point(group_version->GetWidth() + 143 + (group_id3v2->GetWidth() % 2), 11), Size(group_id3v2->GetWidth() / 2 - 68, 65));
 
 	option_extension_m4a	= new OptionBox(".m4a", Point(10, 13),					Size(group_extension->GetWidth() / 2 - 14, 0), &fileExtension, 0);
 	option_extension_m4b	= new OptionBox(".m4b", Point(10, 38),					Size(group_extension->GetWidth() / 2 - 14, 0), &fileExtension, 1);
@@ -119,7 +124,12 @@ BoCA::ConfigureFAAC::ConfigureFAAC()
 
 	option_bitrate		= new OptionBox(i18n->AddColon(i18n->TranslateString("Bitrate per channel")), Point(10, 13), Size(150, 0), &setQuality, 0);
 	option_bitrate->onAction.Connect(&ConfigureFAAC::ToggleBitrateQuality, this);
-	option_bitrate->SetWidth(option_bitrate->GetUnscaledTextWidth() + 19);
+
+	option_quality		= new OptionBox(i18n->AddColon(i18n->TranslateString("Set quality")), Point(10, 38), Size(150, 0), &setQuality, 1);
+	option_quality->onAction.Connect(&ConfigureFAAC::ToggleBitrateQuality, this);
+
+	option_bitrate->SetWidth(Math::Max(option_bitrate->GetUnscaledTextWidth(), option_quality->GetUnscaledTextWidth()) + 19);
+	option_quality->SetWidth(option_bitrate->GetWidth());
 
 	text_bitrate_kbps	= new Text(i18n->TranslateString("%1 kbps", "Technical").Replace("%1", NIL).Trim(), Point(35, 15));
 	text_bitrate_kbps->SetX(text_bitrate_kbps->GetUnscaledTextWidth() + 10);
@@ -132,10 +142,6 @@ BoCA::ConfigureFAAC::ConfigureFAAC()
 
 	slider_bitrate		= new Slider(Point(option_bitrate->GetWidth() + 18, 13), Size(group_bitrate->GetWidth() - edit_bitrate->GetX() - 26 - option_bitrate->GetWidth(), 0), OR_HORZ, &bitrate, 8, 256);
 	slider_bitrate->onValueChange.Connect(&ConfigureFAAC::SetBitrate, this);
-
-	option_quality		= new OptionBox(i18n->AddColon(i18n->TranslateString("Set quality")), Point(10, 38), Size(150, 0), &setQuality, 1);
-	option_quality->onAction.Connect(&ConfigureFAAC::ToggleBitrateQuality, this);
-	option_quality->SetWidth(option_bitrate->GetWidth());
 
 	slider_quality		= new Slider(Point(option_quality->GetWidth() + 18, 38), Size(slider_bitrate->GetWidth(), 0), OR_HORZ, &aacQuality, 10, 500);
 	slider_quality->onValueChange.Connect(&ConfigureFAAC::SetQuality, this);
@@ -179,6 +185,31 @@ BoCA::ConfigureFAAC::ConfigureFAAC()
 	group_bandwidth->Add(text_bandwidth);
 	group_bandwidth->Add(edit_bandwidth);
 
+	/* Adjust column widths to fit the translated texts.
+	 */
+	Int	 leftWidth     = Math::Max(Math::Max(320, text_bandwidth->GetUnscaledTextWidth() + 79), option_bitrate->GetWidth() + edit_bitrate->GetX() + 126);
+
+	Int	 maxCheckWidth = Math::Max(check_js->GetUnscaledTextWidth(), check_tns->GetUnscaledTextWidth()) + 21;
+	Int	 maxTitleWidth = Math::Max(group_js->GetUnscaledTextWidth(), group_tns->GetUnscaledTextWidth()) + 24;
+	Int	 rightWidth    = Math::Max(189, Math::Max(maxCheckWidth + 21, maxTitleWidth));
+
+	group_bitrate->SetWidth(leftWidth);
+	group_bandwidth->SetWidth(leftWidth);
+
+	slider_bitrate->SetWidth(leftWidth - edit_bitrate->GetX() - 26 - option_bitrate->GetWidth());
+	slider_quality->SetWidth(slider_bitrate->GetWidth());
+
+	edit_bandwidth->SetWidth(leftWidth - 29 - text_bandwidth->GetUnscaledTextWidth());
+
+	group_js->SetMetrics(Point(leftWidth + 15, group_js->GetY()), Size(rightWidth, group_js->GetHeight()));
+	group_tns->SetMetrics(Point(leftWidth + 15, group_tns->GetY()), Size(rightWidth, group_tns->GetHeight()));
+
+	check_js->SetWidth(rightWidth - 21);
+	check_tns->SetWidth(rightWidth - 21);
+
+	group_codec->SetWidth(leftWidth + rightWidth + 8);
+	combo_codec->SetWidth(group_codec->GetWidth() - text_codec->GetUnscaledTextSize().cx - 27);
+
 	SetCodec();
 	SetBitrate();
 	SetQuality();
@@ -186,7 +217,7 @@ BoCA::ConfigureFAAC::ConfigureFAAC()
 
 	ToggleBitrateQuality();
 
-	tabwidget->SetSize(Size(Math::Max(535, group_id3v2->GetWidth() + 18), Math::Max(248, group_id3v2->GetHeight() + 118)));
+	tabwidget->SetSize(Size(Math::Max(Math::Max(535, group_codec->GetWidth() + 18), group_id3v2->GetWidth() + 18), Math::Max(248, group_id3v2->GetHeight() + 118)));
 
 	Add(tabwidget);
 
