@@ -1,5 +1,5 @@
  /* BoCA - BonkEnc Component Architecture
-  * Copyright (C) 2007-2022 Robert Kausch <robert.kausch@freac.org>
+  * Copyright (C) 2007-2026 Robert Kausch <robert.kausch@freac.org>
   *
   * This program is free software; you can redistribute it and/or
   * modify it under the terms of the GNU General Public License as
@@ -22,20 +22,16 @@ static const Int	 ditherSize = 32768;
 
 const String &BoCA::DSPFormat::GetComponentSpecs()
 {
-	I18n	*i18n = I18n::Get();
-
-	i18n->SetContext("Components::DSP");
-
-	static String	 componentSpecs = String("							\
-													\
-		  <?xml version=\"1.0\" encoding=\"UTF-8\"?>						\
-		  <component>										\
-		    <name>").Append(i18n->TranslateString("Sample Format Converter")).Append("</name>	\
-		    <version>1.0</version>								\
-		    <id>format-dsp</id>									\
-		    <type>dsp</type>									\
-		  </component>										\
-													\
+	static String	 componentSpecs = String("		\
+								\
+		  <?xml version=\"1.0\" encoding=\"UTF-8\"?>	\
+		  <component>					\
+		    <name>Sample Format Converter</name>	\
+		    <version>1.0</version>			\
+		    <id>format-dsp</id>				\
+		    <type>dsp</type>				\
+		  </component>					\
+								\
 		");
 
 	return componentSpecs;

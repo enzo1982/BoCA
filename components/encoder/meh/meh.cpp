@@ -1,5 +1,5 @@
  /* BoCA - BonkEnc Component Architecture
-  * Copyright (C) 2007-2021 Robert Kausch <robert.kausch@freac.org>
+  * Copyright (C) 2007-2026 Robert Kausch <robert.kausch@freac.org>
   *
   * This program is free software; you can redistribute it and/or
   * modify it under the terms of the GNU General Public License as
@@ -20,23 +20,19 @@ using namespace smooth::IO;
 
 const String &BoCA::EncoderMultiEncoderHub::GetComponentSpecs()
 {
-	I18n	*i18n = I18n::Get();
-
-	i18n->SetContext("Components::Encoders");
-
-	static String	 componentSpecs = String("						\
-												\
-	  <?xml version=\"1.0\" encoding=\"UTF-8\"?>						\
-	  <component>										\
-	    <name>").Append(i18n->TranslateString("meh! - multi encoder hub")).Append("</name>	\
-	    <version>1.0</version>								\
-	    <id>meh-enc</id>									\
-	    <type>encoder</type>								\
-	    <format>										\
-	      <name>multi encoder hub Output</name>						\
-	    </format>										\
-	  </component>										\
-												\
+	static String	 componentSpecs = String("	\
+							\
+	  <?xml version=\"1.0\" encoding=\"UTF-8\"?>	\
+	  <component>					\
+	    <name>meh! - multi encoder hub</name>	\
+	    <version>1.0</version>			\
+	    <id>meh-enc</id>				\
+	    <type>encoder</type>			\
+	    <format>					\
+	      <name>multi encoder hub Output</name>	\
+	    </format>					\
+	  </component>					\
+							\
 	");
 
 	return componentSpecs;

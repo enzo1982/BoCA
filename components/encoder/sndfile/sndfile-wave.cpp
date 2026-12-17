@@ -1,5 +1,5 @@
  /* BoCA - BonkEnc Component Architecture
-  * Copyright (C) 2007-2021 Robert Kausch <robert.kausch@freac.org>
+  * Copyright (C) 2007-2026 Robert Kausch <robert.kausch@freac.org>
   *
   * This program is free software; you can redistribute it and/or
   * modify it under the terms of the GNU General Public License as
@@ -22,31 +22,27 @@ const String &BoCA::EncoderSndFile::GetComponentSpecs()
 
 	if (sndfiledll != NIL)
 	{
-		I18n	*i18n = I18n::Get();
-
-		i18n->SetContext("Components::Encoders");
-
-		componentSpecs = String("								\
-													\
-		  <?xml version=\"1.0\" encoding=\"UTF-8\"?>						\
-		  <component>										\
-		    <name>").Append(i18n->TranslateString("Windows Wave File Output")).Append("</name>	\
-		    <version>1.0</version>								\
-		    <id>sndfile-wave-enc</id>								\
-		    <type>encoder</type>								\
-		    <require>sndfile-enc</require>							\
-		    <replace>wave-enc</replace>								\
-		    <format>										\
-		      <name>Microsoft Wave Files</name>							\
-		      <extension>wav</extension>							\
-		      <tag id=\"riff-tag\" mode=\"other\">RIFF INFO Tag</tag>				\
-		      <tag id=\"cart-tag\" mode=\"other\">RIFF Cart Tag</tag>				\
-		      <tag id=\"id3v2-tag\" mode=\"other\">ID3v2</tag>					\
-		    </format>										\
-		    <input bits=\"8-32\"/>								\
-		    <input float=\"true\"/>								\
-		  </component>										\
-													\
+		componentSpecs = String("					\
+										\
+		  <?xml version=\"1.0\" encoding=\"UTF-8\"?>			\
+		  <component>							\
+		    <name>Windows Wave File Output</name>			\
+		    <version>1.0</version>					\
+		    <id>sndfile-wave-enc</id>					\
+		    <type>encoder</type>					\
+		    <require>sndfile-enc</require>				\
+		    <replace>wave-enc</replace>					\
+		    <format>							\
+		      <name>Microsoft Wave Files</name>				\
+		      <extension>wav</extension>				\
+		      <tag id=\"riff-tag\" mode=\"other\">RIFF INFO Tag</tag>	\
+		      <tag id=\"cart-tag\" mode=\"other\">RIFF Cart Tag</tag>	\
+		      <tag id=\"id3v2-tag\" mode=\"other\">ID3v2</tag>		\
+		    </format>							\
+		    <input bits=\"8-32\"/>					\
+		    <input float=\"true\"/>					\
+		  </component>							\
+										\
 		");
 	}
 

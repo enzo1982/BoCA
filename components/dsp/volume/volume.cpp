@@ -1,5 +1,5 @@
  /* BoCA - BonkEnc Component Architecture
-  * Copyright (C) 2007-2022 Robert Kausch <robert.kausch@freac.org>
+  * Copyright (C) 2007-2026 Robert Kausch <robert.kausch@freac.org>
   *
   * This program is free software; you can redistribute it and/or
   * modify it under the terms of the GNU General Public License as
@@ -17,21 +17,17 @@
 
 const String &BoCA::DSPVolume::GetComponentSpecs()
 {
-	I18n	*i18n = I18n::Get();
-
-	i18n->SetContext("Components::DSP");
-
-	static String	 componentSpecs = String("						\
-												\
-		  <?xml version=\"1.0\" encoding=\"UTF-8\"?>					\
-		  <component>									\
-		    <name>").Append(i18n->TranslateString("Volume Adjustment")).Append("</name>	\
-		    <version>1.0</version>							\
-		    <id>volume-dsp</id>								\
-		    <type>dsp</type>								\
-		    <input float=\"true\"/>							\
-		  </component>									\
-												\
+	static String	 componentSpecs = String("		\
+								\
+		  <?xml version=\"1.0\" encoding=\"UTF-8\"?>	\
+		  <component>					\
+		    <name>Volume Adjustment</name>		\
+		    <version>1.0</version>			\
+		    <id>volume-dsp</id>				\
+		    <type>dsp</type>				\
+		    <input float=\"true\"/>			\
+		  </component>					\
+								\
 		");
 
 	return componentSpecs;

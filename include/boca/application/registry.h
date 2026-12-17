@@ -42,6 +42,8 @@ namespace BoCA
 				static Registry			&Get();
 				static Bool			 Free();
 
+				static String			 TranslateComponentName(const String &, ComponentType);
+
 				Int				 GetNumberOfComponents();
 				Int				 GetNumberOfComponentsOfType(ComponentType);
 

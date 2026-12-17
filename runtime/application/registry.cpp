@@ -29,6 +29,7 @@
 #include <boca/application/external/encodercomponentstdio.h>
 #include <boca/application/external/utilities.h>
 
+#include <boca/common/i18n.h>
 #include <boca/common/protocol.h>
 #include <boca/common/utilities.h>
 
@@ -340,6 +341,40 @@ Int BoCA::AS::Registry::GetNumberOfComponentsOfType(ComponentType type)
 	}
 
 	return number;
+}
+
+/* Returns a component name translated to the active language.
+ *
+ * Components advertise their English names. Translations are looked up in
+ * the context for the component type, e.g. Components::Encoders. A trailing
+ * version number like in "Some Encoder v1.2" is kept as is.
+ */
+String BoCA::AS::Registry::TranslateComponentName(const String &name, ComponentType type)
+{
+	static const char	*contexts[] = { NIL, "Components::Decoders", "Components::Encoders", "Components::Taggers", "Components::Extensions", "Components::DSP", "Components::Output",
+						"Components::DeviceInfo", "Components::Playlists", "Components::Verifiers", "Components::Muxers", "Components::Metadata" };
+
+	if (type <= COMPONENT_TYPE_UNKNOWN || type >= NUM_COMPONENT_TYPES) return name;
+
+	I18n	*i18n	 = I18n::Get();
+	String	 context = contexts[type];
+
+	/* Try to translate the full name first.
+	 */
+	const String	&translation = i18n->TranslateString(name, context);
+
+	if (translation != name) return translation;
+
+	/* Split off a trailing version number and translate the rest.
+	 */
+	Int	 versionPos = name.FindLast(" v");
+
+	if (versionPos > 0 && name[versionPos + 2] >= '0' && name[versionPos + 2] <= '9')
+	{
+		return String(i18n->TranslateString(name.Head(versionPos), context)).Append(name.Tail(name.Length() - versionPos));
+	}
+
+	return name;
 }
 
 const String &BoCA::AS::Registry::GetComponentName(Int n)

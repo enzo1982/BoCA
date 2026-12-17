@@ -1,5 +1,5 @@
  /* BoCA - BonkEnc Component Architecture
-  * Copyright (C) 2007-2022 Robert Kausch <robert.kausch@freac.org>
+  * Copyright (C) 2007-2026 Robert Kausch <robert.kausch@freac.org>
   *
   * This program is free software; you can redistribute it and/or
   * modify it under the terms of the GNU General Public License as
@@ -22,22 +22,18 @@ const String &BoCA::DSPResample::GetComponentSpecs()
 
 	if (srcdll != NIL)
 	{
-		I18n	*i18n = I18n::Get();
-
-		i18n->SetContext("Components::DSP");
-
-		componentSpecs = String("								\
-													\
-		  <?xml version=\"1.0\" encoding=\"UTF-8\"?>						\
-		  <component>										\
-		    <name>").Append(i18n->TranslateString("Sample Rate Converter")).Append("</name>	\
-		    <version>1.0</version>								\
-		    <id>resample-dsp</id>								\
-		    <type>dsp</type>									\
-		    <input float=\"false\" rate=\"1-2822400\"/>						\
-		    <input float=\"true\" rate=\"1-2822400\"/>						\
-		  </component>										\
-													\
+		componentSpecs = String("			\
+								\
+		  <?xml version=\"1.0\" encoding=\"UTF-8\"?>	\
+		  <component>					\
+		    <name>Sample Rate Converter</name>		\
+		    <version>1.0</version>			\
+		    <id>resample-dsp</id>			\
+		    <type>dsp</type>				\
+		    <input float=\"false\" rate=\"1-2822400\"/>	\
+		    <input float=\"true\" rate=\"1-2822400\"/>	\
+		  </component>					\
+								\
 		");
 	}
 

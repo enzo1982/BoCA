@@ -1,5 +1,5 @@
  /* BoCA - BonkEnc Component Architecture
-  * Copyright (C) 2007-2019 Robert Kausch <robert.kausch@freac.org>
+  * Copyright (C) 2007-2026 Robert Kausch <robert.kausch@freac.org>
   *
   * This program is free software; you can redistribute it and/or
   * modify it under the terms of the GNU General Public License as
@@ -109,7 +109,7 @@ Void BoCA::ConfigureMultiEncoderHub::AddEncoders()
 		if (boca.GetComponentType(i) != COMPONENT_TYPE_ENCODER ||
 		    boca.GetComponentID(i)   == "meh-enc") continue;
 
-		list_available->AddEntry(boca.GetComponentName(i));
+		componentIDs.Add(boca.GetComponentID(i), list_available->AddEntry(AS::Registry::TranslateComponentName(boca.GetComponentName(i), boca.GetComponentType(i)))->GetHandle());
 	}
 
 	foreach (const String &encoderID, encoderIDs)
@@ -128,7 +128,7 @@ Void BoCA::ConfigureMultiEncoderHub::AddEncoders()
 			if (boca.GetComponentID(i) != encoderID) continue;
 
 			list_available->GetNthEntry(entryNumber)->SetHeight(0);
-			list_selected->AddEntry(boca.GetComponentName(i));
+			componentIDs.Add(boca.GetComponentID(i), list_selected->AddEntry(AS::Registry::TranslateComponentName(boca.GetComponentName(i), boca.GetComponentType(i)))->GetHandle());
 
 			break;
 		}
@@ -160,7 +160,7 @@ Void BoCA::ConfigureMultiEncoderHub::OnAddEncoder()
 
 	surface->EndPaint();
 
-	list_selected->AddEntry(entry->GetText());
+	componentIDs.Add(componentIDs.Get(entry->GetHandle()), list_selected->AddEntry(entry->GetText())->GetHandle());
 
 	btn_add->Deactivate();
 }
@@ -177,7 +177,7 @@ Void BoCA::ConfigureMultiEncoderHub::OnRemoveEncoder()
 		ListEntry	*nthEntry = list_available->GetNthEntry(i);
 
 		if (nthEntry->GetHeight() != 0)		     continue;
-		if (nthEntry->GetText() != entry->GetText()) continue;
+		if (componentIDs.Get(nthEntry->GetHandle()) != componentIDs.Get(entry->GetHandle())) continue;
 
 		nthEntry->SetHeight(16);
 
@@ -194,21 +194,11 @@ Void BoCA::ConfigureMultiEncoderHub::OnRemoveEncoder()
 
 Void BoCA::ConfigureMultiEncoderHub::OnConfigureEncoder()
 {
-	AS::Registry	&boca = AS::Registry::Get();
+	AS::Registry	&boca  = AS::Registry::Get();
+	ListEntry	*entry = list_selected->GetSelectedEntry();
 	String		 encoderID;
 
-	for (Int i = 0; i < boca.GetNumberOfComponents(); i++)
-	{
-		if (boca.GetComponentType(i) != COMPONENT_TYPE_ENCODER ||
-		    boca.GetComponentID(i)   == "meh-enc") continue;
-
-		if (list_selected->GetSelectedEntry()->GetText() == boca.GetComponentName(i))
-		{
-			encoderID = boca.GetComponentID(i);
-
-			break;
-		}
-	}
+	if (entry != NIL) encoderID = componentIDs.Get(entry->GetHandle());
 
 	AS::Component	*component = boca.CreateComponentByID(encoderID);
 
@@ -216,7 +206,7 @@ Void BoCA::ConfigureMultiEncoderHub::OnConfigureEncoder()
 	{
 		Point	 position = GetContainerWindow()->GetPosition() + Point(60, 60);
 
-		if (ConfigureEncoder(component, position).ShowDialog() == Error()) Utilities::ErrorMessage("No configuration dialog available for:\n\n%1", component->GetName());
+		if (ConfigureEncoder(component, position).ShowDialog() == Error()) Utilities::ErrorMessage("No configuration dialog available for:\n\n%1", AS::Registry::TranslateComponentName(component->GetName(), component->GetType()));
 
 		boca.DeleteComponent(component);
 	}

@@ -1,5 +1,5 @@
  /* BoCA - BonkEnc Component Architecture
-  * Copyright (C) 2007-2021 Robert Kausch <robert.kausch@freac.org>
+  * Copyright (C) 2007-2026 Robert Kausch <robert.kausch@freac.org>
   *
   * This program is free software; you can redistribute it and/or
   * modify it under the terms of the GNU General Public License as
@@ -23,7 +23,7 @@ BoCA::ConfigureEncoder::ConfigureEncoder(AS::Component *component, const Point &
 
 	if (layer != NIL)
 	{
-		mainWnd			= new Window(component->GetName(), pos, layer->GetSize() + Size(8, 73));
+		mainWnd			= new Window(AS::Registry::TranslateComponentName(component->GetName(), component->GetType()), pos, layer->GetSize() + Size(8, 73));
 		mainWnd->SetRightToLeft(i18n->IsActiveLanguageRightToLeft());
 
 		mainWnd_titlebar	= new Titlebar(TB_CLOSEBUTTON);

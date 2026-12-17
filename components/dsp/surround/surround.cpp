@@ -1,5 +1,5 @@
  /* BoCA - BonkEnc Component Architecture
-  * Copyright (C) 2007-2022 Robert Kausch <robert.kausch@freac.org>
+  * Copyright (C) 2007-2026 Robert Kausch <robert.kausch@freac.org>
   *
   * This program is free software; you can redistribute it and/or
   * modify it under the terms of the GNU General Public License as
@@ -30,23 +30,19 @@ namespace BoCA
 
 const String &BoCA::DSPSurround::GetComponentSpecs()
 {
-	I18n	*i18n = I18n::Get();
-
-	i18n->SetContext("Components::DSP");
-
-	static String	 componentSpecs = String("							\
-													\
-		  <?xml version=\"1.0\" encoding=\"UTF-8\"?>						\
-		  <component>										\
-		    <name>").Append(i18n->TranslateString("Matrix Surround Decoder")).Append("</name>	\
-		    <version>1.0</version>								\
-		    <id>surround-dsp</id>								\
-		    <type>dsp</type>									\
-		    <input float=\"true\" channels=\"2\"/>						\
-		    <input float=\"true\" channels=\"1,3-256\"/>					\
-		    <input float=\"false\" channels=\"1,3-256\"/>					\
-		  </component>										\
-													\
+	static String	 componentSpecs = String("			\
+									\
+		  <?xml version=\"1.0\" encoding=\"UTF-8\"?>		\
+		  <component>						\
+		    <name>Matrix Surround Decoder</name>		\
+		    <version>1.0</version>				\
+		    <id>surround-dsp</id>				\
+		    <type>dsp</type>					\
+		    <input float=\"true\" channels=\"2\"/>		\
+		    <input float=\"true\" channels=\"1,3-256\"/>	\
+		    <input float=\"false\" channels=\"1,3-256\"/>	\
+		  </component>						\
+									\
 		");
 
 	return componentSpecs;
