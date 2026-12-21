@@ -13,6 +13,8 @@
 #include <boca.h>
 #include "dllinterface.h"
 
+#include <stdint.h>
+
 BoCA_BEGIN_COMPONENT(EncoderVOAAC)
 
 namespace BoCA
