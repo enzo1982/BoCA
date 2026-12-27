@@ -1,5 +1,5 @@
  /* BoCA - BonkEnc Component Architecture
-  * Copyright (C) 2007-2020 Robert Kausch <robert.kausch@freac.org>
+  * Copyright (C) 2007-2026 Robert Kausch <robert.kausch@freac.org>
   *
   * This program is free software; you can redistribute it and/or
   * modify it under the terms of the GNU General Public License as
@@ -243,18 +243,40 @@ const Array<String> &BoCA::DeviceInfoCDParanoia::GetNthDeviceTrackList(Int n)
 
 const BoCA::MCDI &BoCA::DeviceInfoCDParanoia::GetNthDeviceMCDI(Int n)
 {
-	static MCDI	 mcdi = MCDI(Buffer<UnsignedByte>());
-
-	/* Do not read the TOC again if the last request
-	 * was less than a quarter of a second ago.
+	/* Return an empty MCDI for invalid drive numbers.
 	 */
-	static Int		 lastDrive  = -1;
-	static UnsignedInt64	 lastAccess = 0;
+	if (n < 0) return CS::DeviceInfoComponent::GetNthDeviceMCDI(n);
 
+	/* Keep one MCDI per drive, so references returned for one
+	 * drive are not affected by reading the TOC of another.
+	 *
+	 * Entries are never removed and do not move when the
+	 * arrays grow, so references to them stay valid.
+	 */
+	static Threads::Mutex		 mutex;
+	static Array<MCDI>		 mcdis;
+	static Array<UnsignedInt64>	 accessTimes;
+
+	mutex.Lock();
+
+	while (mcdis.Length() <= n)
+	{
+		mcdis.Add(MCDI());
+		accessTimes.Add(0);
+	}
+
+	MCDI		&mcdi	    = mcdis.GetNthReference(n);
+	UnsignedInt64	&lastAccess = accessTimes.GetNthReference(n);
+
+	mutex.Release();
+
+	/* Do not read the TOC again if the last request for
+	 * this drive was less than a quarter of a second ago.
+	 */
 	{
 		UnsignedInt64	 clockValue = S::System::System::Clock();
 
-		if (lastDrive == n && clockValue - lastAccess < 250)
+		if (clockValue - lastAccess < 250)
 		{
 			lastAccess = clockValue;
 
@@ -324,7 +346,6 @@ const BoCA::MCDI &BoCA::DeviceInfoCDParanoia::GetNthDeviceMCDI(Int n)
 		cdda_close(cd);
 	}
 
-	lastDrive  = n;
 	lastAccess = S::System::System::Clock();
 
 	return mcdi;
