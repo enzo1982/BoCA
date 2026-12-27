@@ -64,9 +64,14 @@ Bool BoCA::AS::MetadataComponent::CanReadPictures() const
 	return specs->func_CanReadPictures(component);
 }
 
-Bool BoCA::AS::MetadataComponent::ReadPictures(const String &recordID, Array<Picture> &pictures)
+Bool BoCA::AS::MetadataComponent::QueryPictures(const RecordData &record, Array<MetadataPicture> &pictures)
 {
-	return specs->func_ReadPictures(component, recordID, &pictures);
+	return specs->func_QueryPictures(component, &record, &pictures);
+}
+
+Bool BoCA::AS::MetadataComponent::ReadPicture(const String &pictureID, Int size, Picture &picture)
+{
+	return specs->func_ReadPicture(component, pictureID, size, &picture);
 }
 
 Void BoCA::AS::MetadataComponent::Cancel()

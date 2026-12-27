@@ -266,7 +266,8 @@ using namespace smooth;
 		BOCA_EXPORT bool BoCA_##componentName##_Submit(void *component, const void *record)					{ return ((BoCA::componentName *) component)->Submit(*((const BoCA::RecordData *) record)); }					\
 																																		\
 		BOCA_EXPORT bool BoCA_##componentName##_CanReadPictures(const void *component)						{ return ((const BoCA::componentName *) component)->CanReadPictures(); }								\
-		BOCA_EXPORT bool BoCA_##componentName##_ReadPictures(void *component, const wchar_t *recordID, void *pictures)		{ return ((BoCA::componentName *) component)->ReadPictures(recordID, *((Array<BoCA::Picture> *) pictures)); }				\
+		BOCA_EXPORT bool BoCA_##componentName##_QueryPictures(void *component, const void *record, void *pictures)		{ return ((BoCA::componentName *) component)->QueryPictures(*((const BoCA::RecordData *) record), *((Array<BoCA::MetadataPicture> *) pictures)); }\
+		BOCA_EXPORT bool BoCA_##componentName##_ReadPicture(void *component, const wchar_t *pictureID, int size, void *picture)	{ return ((BoCA::componentName *) component)->ReadPicture(pictureID, size, *((BoCA::Picture *) picture)); }				\
 																																		\
 		BOCA_EXPORT void BoCA_##componentName##_Cancel(void *component)								{ ((BoCA::componentName *) component)->Cancel(); }											\
 	}

@@ -81,6 +81,51 @@ namespace BoCA
 			{
 				return record.recordID == "fake/1";
 			}
+
+			Bool			 CanReadPictures() const { return True; }
+
+			Bool			 QueryPictures(const RecordData &record, Array<MetadataPicture> &pictures)
+			{
+				MetadataPicture	 picture;
+
+				picture.pictureID   = String(record.recordID).Append("/front");
+				picture.type	    = 3;
+				picture.description = "Fake cover";
+
+				picture.sizes.Add(250);
+				picture.sizes.Add(500);
+
+				picture.preferredSize = 500;
+
+				pictures.Add(picture);
+
+				/* One that the settings exclude.
+				 */
+				picture.pictureID = String(record.recordID).Append("/back");
+				picture.type	  = 4;
+				picture.selected  = False;
+
+				pictures.Add(picture);
+
+				return True;
+			}
+
+			/* The data has as many bytes as the size.
+			 */
+			Bool			 ReadPicture(const String &pictureID, Int size, Picture &picture)
+			{
+				if (pictureID != "fake/1/front") return False;
+
+				Buffer<UnsignedByte>	 data(size);
+
+				for (Int i = 0; i < size; i++) data[i] = 1 + i % 255;
+
+				picture.type = 3;
+				picture.mime = "image/jpeg";
+				picture.data = data;
+
+				return True;
+			}
 	};
 };
 

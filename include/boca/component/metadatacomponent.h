@@ -43,7 +43,8 @@ namespace BoCA
 				virtual Bool	 Submit(const RecordData &);
 
 				virtual Bool	 CanReadPictures() const;
-				virtual Bool	 ReadPictures(const String &, Array<Picture> &);
+				virtual Bool	 QueryPictures(const RecordData &, Array<MetadataPicture> &);
+				virtual Bool	 ReadPicture(const String &, Int, Picture &);
 
 				virtual Void	 Cancel();
 		};

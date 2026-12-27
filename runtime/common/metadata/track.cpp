@@ -246,6 +246,8 @@ Bool BoCA::Track::SaveCoverArtFiles(const String &folder)
 
 	inFileDirectory[lastBs + 1] = 0;
 
+	Array<String>	 savedFiles;
+
 	foreach (const Picture &picture, pictures)
 	{
 		static const char	*type = "<type>";
@@ -389,7 +391,25 @@ Bool BoCA::Track::SaveCoverArtFiles(const String &folder)
 
 		String	 file	       = File(Utilities::ReplaceIncompatibleCharacters(fileName, useUnicode, False, replaceSpaces), folder);
 
-		picture.SaveToFile(Utilities::CreateDirectoryForFile(Utilities::NormalizeFileName(file)));
+		/* Several pictures can have the same type, such as the pages of
+		 * a booklet. Number them, so that they do not overwrite each other.
+		 */
+		String	 uniqueFile    = Utilities::NormalizeFileName(file);
+
+		Bool	 exists	       = True;
+
+		for (Int i = 2; exists; i++)
+		{
+			exists = False;
+
+			foreach (const String &savedFile, savedFiles) if (savedFile == uniqueFile.ToLower()) exists = True;
+
+			if (exists) uniqueFile = Utilities::NormalizeFileName(String(file).Append(" (").Append(String::FromInt(i)).Append(")"));
+		}
+
+		savedFiles.Add(uniqueFile.ToLower());
+
+		picture.SaveToFile(Utilities::CreateDirectoryForFile(uniqueFile));
 	}
 
 	return True;

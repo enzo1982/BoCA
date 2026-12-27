@@ -17,6 +17,50 @@ BoCA::MetadataMatch::MetadataMatch()
 	fuzzy = False;
 }
 
+BoCA::MetadataPicture::MetadataPicture()
+{
+	type	      = 0;
+	preferredSize = METADATA_PICTURE_SIZE_ORIGINAL;
+	selected      = True;
+}
+
+BoCA::MetadataPicture::MetadataPicture(const MetadataPicture &oPicture)
+{
+	*this = oPicture;
+}
+
+BoCA::MetadataPicture::~MetadataPicture()
+{
+}
+
+BoCA::MetadataPicture &BoCA::MetadataPicture::operator =(const MetadataPicture &oPicture)
+{
+	if (&oPicture == this) return *this;
+
+	pictureID   = oPicture.pictureID;
+
+	type	    = oPicture.type;
+	description = oPicture.description;
+
+	sizes.RemoveAll();
+
+	foreach (Int size, oPicture.sizes) sizes.Add(size);
+
+	preferredSize = oPicture.preferredSize;
+	selected      = oPicture.selected;
+
+	return *this;
+}
+
+Int BoCA::MetadataPicture::GetBestSize(Int minimum) const
+{
+	if (minimum == METADATA_PICTURE_SIZE_ORIGINAL) return METADATA_PICTURE_SIZE_ORIGINAL;
+
+	foreach (Int size, sizes) if (size >= minimum) return size;
+
+	return METADATA_PICTURE_SIZE_ORIGINAL;
+}
+
 BoCA::RecordData::RecordData()
 {
 	revision = -1;
@@ -43,9 +87,11 @@ BoCA::RecordData &BoCA::RecordData::operator =(const RecordData &oRecord)
 
 	tracks.RemoveAll();
 	extensions.RemoveAll();
+	pictures.RemoveAll();
 
 	foreach (const Info &track, oRecord.tracks) tracks.Add(track);
 	foreach (const String &extension, oRecord.extensions) extensions.Add(extension);
+	foreach (const Picture &picture, oRecord.pictures) pictures.Add(picture);
 
 	return *this;
 }

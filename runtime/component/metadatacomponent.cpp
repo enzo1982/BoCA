@@ -45,14 +45,31 @@ Bool BoCA::CS::MetadataComponent::Submit(const RecordData &)
 	return False;
 }
 
-/* Cover art is reserved for a later change; no provider implements it yet.
+/* Whether the provider can find pictures for its records.
  */
 Bool BoCA::CS::MetadataComponent::CanReadPictures() const
 {
 	return False;
 }
 
-Bool BoCA::CS::MetadataComponent::ReadPictures(const String &, Array<Picture> &)
+/* List the pictures for a record that this provider returned earlier.
+ * This does not read the picture data and does not need a Query or Read
+ * with the same component object. Pictures of the same type are ordered
+ * by preference. Set the preferred size of each picture if the provider
+ * has a setting for it. If the user can choose which pictures to use,
+ * list the others too, but mark them as not selected. Returns True with
+ * an empty list if there are none, and False after an error.
+ */
+Bool BoCA::CS::MetadataComponent::QueryPictures(const RecordData &, Array<MetadataPicture> &)
+{
+	return False;
+}
+
+/* Read a picture from the list of QueryPictures. The size is one of the
+ * sizes of the picture or METADATA_PICTURE_SIZE_ORIGINAL. Applications
+ * can read a small version for a preview first and a larger one later.
+ */
+Bool BoCA::CS::MetadataComponent::ReadPicture(const String &, Int, Picture &)
 {
 	return False;
 }

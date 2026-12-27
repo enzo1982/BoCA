@@ -478,7 +478,8 @@ namespace BoCA
 				bool			 (*func_Submit)(void *, const void *);
 
 				bool			 (*func_CanReadPictures)(const void *);
-				bool			 (*func_ReadPictures)(void *, const wchar_t *, void *);
+				bool			 (*func_QueryPictures)(void *, const void *, void *);
+				bool			 (*func_ReadPicture)(void *, const wchar_t *, int, void *);
 
 				void			 (*func_Cancel)(void *);
 		};

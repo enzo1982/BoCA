@@ -171,12 +171,36 @@ static Void CheckFakeComponent()
 
 	Check(component->Submit(record), "Submit");
 
-	/* Pictures use the defaults.
+	/* List pictures and read one in different sizes.
 	 */
-	Array<Picture>	 pictures;
+	Array<MetadataPicture>	 pictures;
 
-	Check(!component->CanReadPictures(), "fake CanReadPictures default");
-	Check(!component->ReadPictures("fake/1", pictures) && pictures.Length() == 0, "fake ReadPictures default");
+	Check(component->CanReadPictures(), "fake CanReadPictures");
+	Check(component->QueryPictures(record, pictures) && pictures.Length() == 2, "fake QueryPictures");
+
+	if (pictures.Length() == 2)
+	{
+		const MetadataPicture	&info = pictures.GetFirst();
+
+		Check(info.pictureID == "fake/1/front" && info.type == 3 && info.description == "Fake cover", "fake picture");
+		Check(info.sizes.Length() == 2 && info.GetBestSize(1) == 250 && info.GetBestSize(250) == 250 && info.GetBestSize(251) == 500, "best scaled size");
+		Check(info.GetBestSize(501) == METADATA_PICTURE_SIZE_ORIGINAL && info.GetBestSize(METADATA_PICTURE_SIZE_ORIGINAL) == METADATA_PICTURE_SIZE_ORIGINAL, "best size is the original");
+		Check(info.preferredSize == 500 && MetadataPicture().preferredSize == METADATA_PICTURE_SIZE_ORIGINAL, "preferred size");
+		Check(info.selected && !pictures.GetNth(1).selected && MetadataPicture().selected, "selected pictures");
+
+		Picture	 picture;
+
+		Check(component->ReadPicture(info.pictureID, 250, picture) && picture.type == 3 && picture.data.Size() == 250, "fake ReadPicture");
+		Check(!component->ReadPicture("other", 250, picture), "fake ReadPicture with another ID");
+
+		/* A copied record keeps its pictures.
+		 */
+		record.pictures.Add(picture);
+
+		RecordData	 copy = record;
+
+		Check(copy.pictures.Length() == 1 && copy.pictures.GetFirst() == picture, "copy keeps pictures");
+	}
 
 	delete component;
 	delete specs;
@@ -193,7 +217,8 @@ static Void CheckMinimalComponent()
 
 	AS::MetadataComponent	*component = new AS::MetadataComponent(specs);
 	RecordData		 record;
-	Array<Picture>		 pictures;
+	Array<MetadataPicture>	 pictures;
+	Picture			 picture;
 
 	Check(component->GetQueryKeys() == METADATA_QUERY_KEY_TEXT, "minimal GetQueryKeys");
 	Check(component->NormalizeRecordID("anything") == NIL, "default NormalizeRecordID");
@@ -201,7 +226,8 @@ static Void CheckMinimalComponent()
 	Check(component->GetSubmitMethod() == METADATA_SUBMIT_BY_PROVIDER, "default GetSubmitMethod");
 	Check(!component->Submit(record), "default Submit");
 	Check(!component->CanReadPictures(), "default CanReadPictures");
-	Check(!component->ReadPictures("x", pictures) && pictures.Length() == 0, "default ReadPictures");
+	Check(!component->QueryPictures(record, pictures) && pictures.Length() == 0, "default QueryPictures");
+	Check(!component->ReadPicture("x", METADATA_PICTURE_SIZE_ORIGINAL, picture), "default ReadPicture");
 
 	delete component;
 	delete specs;

@@ -241,7 +241,8 @@ BoCA::AS::ComponentSpecs::ComponentSpecs()
 	func_Submit			= NIL;
 
 	func_CanReadPictures		= NIL;
-	func_ReadPictures		= NIL;
+	func_QueryPictures		= NIL;
+	func_ReadPicture		= NIL;
 
 	func_Cancel			= NIL;
 }
@@ -418,7 +419,8 @@ Bool BoCA::AS::ComponentSpecs::LoadFromDLL(const String &file)
 	func_Submit			= (bool (*)(void *, const void *))			library->GetFunctionAddress(String("BoCA_").Append(componentName).Append("_Submit"));
 
 	func_CanReadPictures		= (bool (*)(const void *))				library->GetFunctionAddress(String("BoCA_").Append(componentName).Append("_CanReadPictures"));
-	func_ReadPictures		= (bool (*)(void *, const wchar_t *, void *))		library->GetFunctionAddress(String("BoCA_").Append(componentName).Append("_ReadPictures"));
+	func_QueryPictures		= (bool (*)(void *, const void *, void *))		library->GetFunctionAddress(String("BoCA_").Append(componentName).Append("_QueryPictures"));
+	func_ReadPicture		= (bool (*)(void *, const wchar_t *, int, void *))	library->GetFunctionAddress(String("BoCA_").Append(componentName).Append("_ReadPicture"));
 
 	func_Cancel			= (void (*)(void *))					library->GetFunctionAddress(String("BoCA_").Append(componentName).Append("_Cancel"));
 
