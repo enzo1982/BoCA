@@ -4,5 +4,6 @@
 *.dll
 *.exe
 picturedata
+protocol
 remotemetadata
 multivalue

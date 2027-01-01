@@ -4,7 +4,7 @@
 # The tests load the tagger components from the boca folder next to them and
 # read the reference data from the data folder here.
 
-set(tests multivalue picturedata remotemetadata)
+set(tests multivalue picturedata protocol remotemetadata)
 set(plugins fakemetadata minimalmetadata)
 
 foreach(test IN LISTS tests)
@@ -50,7 +50,7 @@ add_custom_command(TARGET multivalue POST_BUILD ${commands} VERBATIM)
 
 set(commands)
 
-foreach(test multivalue remotemetadata)
+foreach(test multivalue protocol remotemetadata)
 	list(APPEND commands COMMAND "${CMAKE_COMMAND}"
 		"-DTEST=$<TARGET_FILE:${test}>"
 		"-DBOCA_DIR=$<TARGET_FILE_DIR:boca>"
@@ -63,5 +63,5 @@ add_custom_target(check ${commands}
 	COMMENT "Running the tests"
 	VERBATIM)
 
-add_dependencies(check multivalue remotemetadata ${plugins})
+add_dependencies(check multivalue protocol remotemetadata ${plugins})
 set_target_properties(check PROPERTIES FOLDER tests)

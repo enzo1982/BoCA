@@ -30,8 +30,11 @@ namespace BoCA
 	class BOCA_DLL_EXPORT Protocol
 	{
 		private:
+			struct CallbackInfo;
+
 			/* Managed class, therefore private constructor/destructor
 			 */
+			static Threads::Mutex			 protocolsMutex;
 			static Array<Protocol *>		 protocols;
 
 			Threads::Mutex				 mutex;
@@ -43,6 +46,8 @@ namespace BoCA
 
 			Array<String>				 warnings;
 			Array<String>				 errors;
+
+			CallbackInfo				*callbackInfo;	// Set while the update signal is emitted.
 
 								 Protocol(const String &);
 								~Protocol();
