@@ -35,6 +35,11 @@ Bool BoCA::AS::MetadataComponent::Read(const String &recordID, RecordData &recor
 	return specs->func_Read(component, recordID, &record);
 }
 
+Bool BoCA::AS::MetadataComponent::ReadDetails(RecordData &record)
+{
+	return specs->func_ReadDetails(component, &record);
+}
+
 String BoCA::AS::MetadataComponent::NormalizeRecordID(const String &input)
 {
 	String	 result;

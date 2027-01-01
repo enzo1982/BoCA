@@ -35,6 +35,7 @@ namespace BoCA
 
 				virtual Int	 Query(const RecordData &, Array<MetadataMatch> &) = 0;
 				virtual Bool	 Read(const String &, RecordData &) = 0;
+				virtual Bool	 ReadDetails(RecordData &);
 
 				virtual String	 NormalizeRecordID(const String &);
 

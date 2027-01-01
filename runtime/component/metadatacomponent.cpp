@@ -21,6 +21,17 @@ BoCA::CS::MetadataComponent::~MetadataComponent()
 {
 }
 
+/* Add fields to a record from Read that need further requests, such as
+ * the people involved. Applications call this only for the record that
+ * they use, not for previews. It does not need a Query or Read with the
+ * same component object. Returns False after an error; the record then
+ * keeps its fields and can have some of the additional ones.
+ */
+Bool BoCA::CS::MetadataComponent::ReadDetails(RecordData &)
+{
+	return True;
+}
+
 /* Turn an ID or URL that the user entered into the ID that Query
  * reads from INFO_METADATA_RECORDID. Returns NIL if the input is
  * not valid.

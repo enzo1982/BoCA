@@ -67,6 +67,13 @@ namespace BoCA
 				return recordID == "fake/1";
 			}
 
+			Bool			 ReadDetails(RecordData &record)
+			{
+				record.disc.SetOtherInfo(INFO_COMPOSER, "Fake composer");
+
+				return record.recordID == "fake/1";
+			}
+
 			String			 NormalizeRecordID(const String &input)
 			{
 				if (input.StartsWith("fake:")) return input.Tail(input.Length() - 5);

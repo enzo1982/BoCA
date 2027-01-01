@@ -157,7 +157,9 @@ static Void CheckFakeComponent()
 	Check(Join(OtherValues(record.disc, INFO_MUSICBRAINZ_ALBUMARTISTID)) == "id1|id2", "Read keeps several values");
 	Check(record.tracks.Length() == 1 && record.tracks.GetFirst().title == "Fake title", "Read tracks");
 	Check(record.extensions.Length() == 1 && record.extensions.GetFirst() == "KEY=value", "Read extensions");
+	Check(component->ReadDetails(record) && record.disc.album == "Fake album" && record.disc.GetOtherInfo(INFO_COMPOSER) == "Fake composer", "ReadDetails adds fields");
 	Check(!component->Read("fake/2", record), "Read returns False");
+	Check(!component->ReadDetails(record), "ReadDetails returns False");
 
 	/* User IDs and submits.
 	 */
@@ -221,6 +223,7 @@ static Void CheckMinimalComponent()
 	Picture			 picture;
 
 	Check(component->GetQueryKeys() == METADATA_QUERY_KEY_TEXT, "minimal GetQueryKeys");
+	Check(component->ReadDetails(record), "default ReadDetails");
 	Check(component->NormalizeRecordID("anything") == NIL, "default NormalizeRecordID");
 	Check(component->GetSubmitData() == METADATA_SUBMIT_DATA_NONE, "default GetSubmitData");
 	Check(component->GetSubmitMethod() == METADATA_SUBMIT_BY_PROVIDER, "default GetSubmitMethod");

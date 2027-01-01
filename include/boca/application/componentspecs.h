@@ -470,6 +470,7 @@ namespace BoCA
 
 				int			 (*func_Query)(void *, const void *, void *);
 				bool			 (*func_Read)(void *, const wchar_t *, void *);
+				bool			 (*func_ReadDetails)(void *, void *);
 
 				void			 (*func_NormalizeRecordID)(void *, const wchar_t *, void *);
 

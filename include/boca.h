@@ -258,6 +258,7 @@ using namespace smooth;
 																																		\
 		BOCA_EXPORT int BoCA_##componentName##_Query(void *component, const void *known, void *matches)				{ return ((BoCA::componentName *) component)->Query(*((const BoCA::RecordData *) known), *((Array<BoCA::MetadataMatch> *) matches)); }	\
 		BOCA_EXPORT bool BoCA_##componentName##_Read(void *component, const wchar_t *recordID, void *record)			{ return ((BoCA::componentName *) component)->Read(recordID, *((BoCA::RecordData *) record)); }					\
+		BOCA_EXPORT bool BoCA_##componentName##_ReadDetails(void *component, void *record)					{ return ((BoCA::componentName *) component)->ReadDetails(*((BoCA::RecordData *) record)); }						\
 																																		\
 		BOCA_EXPORT void BoCA_##componentName##_NormalizeRecordID(void *component, const wchar_t *input, void *result)		{ *((String *) result) = ((BoCA::componentName *) component)->NormalizeRecordID(input); }						\
 																																		\

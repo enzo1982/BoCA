@@ -233,6 +233,7 @@ BoCA::AS::ComponentSpecs::ComponentSpecs()
 
 	func_Query			= NIL;
 	func_Read			= NIL;
+	func_ReadDetails		= NIL;
 
 	func_NormalizeRecordID		= NIL;
 
@@ -411,6 +412,7 @@ Bool BoCA::AS::ComponentSpecs::LoadFromDLL(const String &file)
 
 	func_Query			= (int (*)(void *, const void *, void *))		library->GetFunctionAddress(String("BoCA_").Append(componentName).Append("_Query"));
 	func_Read			= (bool (*)(void *, const wchar_t *, void *))		library->GetFunctionAddress(String("BoCA_").Append(componentName).Append("_Read"));
+	func_ReadDetails		= (bool (*)(void *, void *))				library->GetFunctionAddress(String("BoCA_").Append(componentName).Append("_ReadDetails"));
 
 	func_NormalizeRecordID		= (void (*)(void *, const wchar_t *, void *))		library->GetFunctionAddress(String("BoCA_").Append(componentName).Append("_NormalizeRecordID"));
 
